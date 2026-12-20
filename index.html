@@ -109,6 +109,8 @@ button small{display:block;font-size:13px;font-weight:500;opacity:.8;margin-top:
 .zones{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:0 0 6px}
 .zones button{min-height:44px;padding:6px 2px;font-size:14px;border-radius:12px;box-shadow:0 3px 0 #d7c4a6;background:#fff;color:var(--ink)}
 .zones button.on{color:#fff;box-shadow:0 3px 0 rgba(0,0,0,.25)}
+.zones button b{display:block;font-size:14px}.zones .nd{display:block;font-size:10.5px;font-weight:600;margin-top:2px;color:#8a7a66;opacity:1}.zones .nd.hi{color:#1f8a4c}.zones .nd.md{color:#b07d12}.zones button.on .nd{color:#fff}
+.zones button{min-height:52px}
 .zones:empty{display:none}
 .zd{margin:0 0 12px;font-size:13px;opacity:.75;text-align:left}
 .zd:empty{display:none}
@@ -118,6 +120,8 @@ button small{display:block;font-size:13px;font-weight:500;opacity:.8;margin-top:
 .needs span{font-size:13px;font-weight:600;padding:4px 9px;border-radius:99px;background:rgba(0,0,0,.4)}
 #toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 24px);transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:14px;font-size:15px;opacity:0;transition:opacity .2s;pointer-events:none;width:max-content;max-width:calc(100% - 32px);text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.35);z-index:5}
 #toast.on{opacity:1}
+#clv{width:100%;max-width:360px;background:rgba(20,12,40,.55);border-radius:16px;padding:8px 12px;margin-bottom:10px}#clv>div:first-child{display:flex;justify-content:space-between;align-items:baseline;gap:8px}#clv b{font-size:16px}#clv span{font-size:12px;opacity:.85;text-align:right}#clv .bar{background:rgba(255,255,255,.2)}#clv .bar i{background:linear-gradient(90deg,#ffc145,#ff7b6b)}
+.lockt{font-size:13px;font-weight:600;color:#8a7a66;background:#ead9bd;border-radius:999px;padding:6px 10px;flex:none}
 #iReq{display:flex;align-items:center;gap:10px;background:#fff;border-radius:14px;padding:8px 10px;margin:8px 0 2px}#iReq[hidden]{display:none}#iReq i{font-style:normal;font-size:22px}#iReq div{flex:1}#iReq b{display:block;font-size:15px}#iReq span{font-size:12px;opacity:.7}#iReq button{min-height:40px;padding:6px 12px;font-size:14px;border-radius:12px;box-shadow:0 3px 0 #c9b79c;background:#7ee0a1;flex:none}#iReq button:disabled{background:#e8dcc8}
 .panel>*{flex-shrink:0}
 .boosts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
@@ -156,6 +160,7 @@ body.photo #photoBar{display:flex}body.photo #city{display:none!important}
   <h1>Stack the <span>City</span></h1>
   <p class="sub">Tap to drop each floor. Every tower you finish joins your skyline.</p>
   <div class="grow"></div>
+  <div id="clv"><div><b id="clvN">City level 1</b><span id="clvS"></span></div><div class="bar"><i id="clvB"></i></div></div>
   <p class="stats" id="hstats">Your city is an empty lot. Time to build.</p>
   <div class="stack">
     <button id="streak" hidden>Daily reward</button>
@@ -281,7 +286,13 @@ const SKIN={
  retro:{n:'Art deco',d:'Cream bands, red trim and round porthole windows.',c:300,f:'#f4d9a6',t:'#e2574a',w:'#ffe08a',k:'retro'},
  gold:{n:'Gold',d:'Shimmering gold. Unlocked by a 25-floor tower.',ms:'h25',f:'#f2b933',t:'#b07d12',w:'#fff6cc',k:'gold'},
  neon:{n:'Neon glow',d:'Dark glass with glowing edges. Unlocked by a 10 combo.',ms:'c10',f:'#1d1238',t:'#ff3fd8',w:'#3ff0ff',k:'neon'},
- crystal:{n:'Crystal',d:'See-through crystal facets. Unlocked by a 50-floor tower.',ms:'h50',f:'#a9ecff',t:'#5cc6e8',w:'#ffffff',k:'crystal'}
+ crystal:{n:'Crystal',d:'See-through crystal facets. Unlocked by a 50-floor tower.',ms:'h50',f:'#a9ecff',t:'#5cc6e8',w:'#ffffff',k:'crystal'},
+ pastel:{n:'Pastel',d:'Soft pink candy colours.',c:150,lv:4,f:'#ffc4d6',t:'#e88aa8',w:'#fff4f8'},
+ ivy:{n:'Ivy',d:'Brick covered in climbing green ivy.',c:250,lv:7,f:'#4f8a5b',t:'#2f5a3a',w:'#e8ffd8',k:'brick'},
+ marble:{n:'Marble',d:'Polished white stone with grey trim.',c:400,lv:10,f:'#eceae4',t:'#b8b2a6',w:'#cfe9ff',k:'retro'},
+ sunset:{n:'Sunset glass',d:'Orange glass that glows like evening.',c:500,lv:13,f:'#ff9a5a',t:'#c8503a',w:'#fff0c0',k:'glass'},
+ midnight:{n:'Midnight',d:'Deep navy with gold trim.',c:700,lv:17,f:'#1f2a5a',t:'#ffd36b',w:'#ffe9a8',k:'glass'},
+ prism:{n:'Prism',d:'Purple crystal that splits the light.',c:1000,lv:20,f:'#c48bff',t:'#5aa9ff',w:'#ffffff',k:'crystal'}
 };
 const DIST={
  downtown:{n:'Downtown',d:'Classic stacking. No surprises.',c:0,sky:['#152044','#4a3a8c','#e0607e','#ffb26b'],gr:'#2a2049',sd:'#3b2f63',dash:'#ffc145',s1:'rgba(60,40,110,.55)',s2:'rgba(40,26,80,.8)',cl:'rgba(255,214,222,.22)'},
@@ -296,7 +307,29 @@ const SVC={
  hospital:{n:'Hospital',d:'Health care for everyone. Covers 200 residents.',c:350,cap:200,k:'health',col:'#e2574a'},
  bus:{n:'Bus stop',d:'Homes within 2 lots get +15% residents, and shops and offices +10%. Buses start running.',c:120,cap:0,k:'transit',col:'#2ec4b6'}
 };
-const SVTYPES=['park','school','hospital','stadium','wheel','needle','station','airport','bus'];
+const PK={
+ playground:{n:'Playground',d:'Swings and a slide. Covers 50 residents.',c:120,cap:50,lv:2,col:'#ff9f6b'},
+ garden:{n:'Flower garden',d:'Bright flower beds. Covers 70 residents.',c:150,cap:70,lv:3,col:'#ff7bb0'},
+ pond:{n:'Duck pond',d:'A pond with ducks. Covers 80 residents.',c:180,cap:80,lv:4,col:'#4aa3df'},
+ dog:{n:'Dog park',d:'A fenced run for dogs. Covers 60 residents.',c:160,cap:60,lv:5,col:'#c9a36b'},
+ skate:{n:'Skate park',d:'Ramps and a bowl. Covers 80 residents.',c:220,cap:80,lv:6,col:'#9aa5b8'},
+ court:{n:'Basketball court',d:'Pickup games all day. Covers 80 residents.',c:200,cap:80,lv:7,col:'#e07b39'},
+ zen:{n:'Zen garden',d:'Cherry blossom, raked sand and a lantern. Covers 110 residents.',c:300,cap:110,lv:8,col:'#ffb7d0'},
+ plaza:{n:'Statue plaza',d:'A paved square with a statue and fountain. Covers 90 residents.',c:280,cap:90,lv:9,col:'#d8d0c8'},
+ grove:{n:'Forest grove',d:'A thick patch of tall trees. Covers 100 residents.',c:260,cap:100,lv:10,col:'#2f8a52'},
+ veg:{n:'Community garden',d:'Veggie beds and a greenhouse. Covers 120 residents.',c:320,cap:120,lv:11,col:'#8fd18a'},
+ central:{n:'Central park',d:'A huge park with a lake and paths. Fills a block. Covers 400 residents.',c:900,cap:400,lv:12,col:'#4caf6e',big:1},
+ golf:{n:'Golf course',d:'Fairways, bunkers and a flag. Fills a block. Covers 250 residents. Income +5%.',c:1000,cap:250,lv:13,col:'#7fcf6e',big:1,b:.05},
+ botanic:{n:'Botanic garden',d:'Glass domes full of plants. Fills a block. Covers 350 residents. Income +5%.',c:1200,cap:350,lv:14,col:'#9fe0d0',big:1,b:.05},
+ fun:{n:'Amusement park',d:'A roller coaster and a carousel. Fills a block. Covers 150 residents. Income +10%.',c:1500,cap:150,lv:16,col:'#ff5a7a',big:1,b:.1},
+ zoo:{n:'Zoo',d:'Giraffes, elephants and penguins. Fills a block. Covers 200 residents. Income +10%.',c:1800,cap:200,lv:18,col:'#c9a36b',big:1,b:.1}
+};
+const isPark=t=>t==='park'||!!PK[t];
+const SVTYPES=['park','school','hospital','stadium','wheel','needle','station','airport','bus',...Object.keys(PK)];
+function cityXP(){const st=S.st||{};return (st.floors|0)*2+(st.perf|0)*2+S.towers.length*15+Object.keys(S.ach||{}).length*40+(st.req|0)*25+(S.svc||[]).length*10+(S.land||[]).length*50+Object.keys(S.ms||{}).length*20}
+const lvNeed=n=>Math.round(40*(n-1)**1.75);
+function cityLv(){const x=cityXP();let l=1;while(l<30&&x>=lvNeed(l+1))l++;return l}
+function lvUnlocks(l){return[...Object.keys(PK).filter(k=>PK[k].lv===l).map(k=>PK[k].n),...Object.keys(SKIN).filter(k=>SKIN[k].lv===l).map(k=>SKIN[k].n+' skin')]}
 const LAND={water:{n:'Waterfront',d:'A harbour block with boats. Buildings within 2 lots get +20% income (industry +10%).',c:300,col:'#4aa3df'},hill:{n:'Hill',d:'A raised block with 4 lots. Towers up there get +15% income.',c:500,col:'#7fb25a'},island:{n:'Island',d:'4 lots on little islands. Towers there get +30% income.',c:900,col:'#e8d39a'}};
 function landAt(src,x,y){for(const L of src.land||[])if(x>=L.bx&&x<L.bx+2&&y>=L.by&&y<L.by+2)return L.type;return null}
 function nearWater(src,x,y){for(const L of src.land||[]){if(L.type!=='water')continue;const dx=Math.max(L.bx-x,0,x-L.bx-1),dy=Math.max(L.by-y,0,y-L.by-1);if(Math.max(dx,dy)<=2)return true}return false}
@@ -371,7 +404,7 @@ if(!SKIN[S.skin])S.skin='classic';
 if(!DIST[S.dist])S.dist='downtown';
 if(!S.ms||typeof S.ms!=='object')S.ms={};
 if(!Array.isArray(S.land))S.land=[];S.land=S.land.filter(L=>L&&LAND[L.type]&&Number.isInteger(L.bx)&&Number.isInteger(L.by)&&L.bx%3===0&&L.by%3===0);if(!Array.isArray(S.req))S.req=[];
-if(!Array.isArray(S.svc))S.svc=[];S.svc=S.svc.filter(v=>v&&(SVC[v.type]||LM[v.type]));
+if(!Array.isArray(S.svc))S.svc=[];S.svc=S.svc.filter(v=>v&&(SVC[v.type]||LM[v.type]||PK[v.type]));
 if(S.tut==null)S.tut=S.towers.length?2:0;
 S.gn=Math.max(6,S.gn|0);for(const k of ['hap','guide','shk'])if(S[k]==null)S[k]=true;if(!S.streak||typeof S.streak!=='object')S.streak={last:'',n:0};if(!S.st||typeof S.st!=='object'){const T0=Array.isArray(S.towers)?S.towers:[];S.st={perf:T0.reduce((a,t)=>a+(t.pf|0),0),floors:T0.reduce((a,t)=>a+(t.h|0),0),towers:T0.length,runs:S.runs|0,time:0}}S.rot=clamp(S.rot|0,0,3);
 S.coins=Math.max(0,+S.coins||0);S.bank=Math.max(0,+S.bank||0);
@@ -379,7 +412,7 @@ if(!S.lastT)S.lastT=Date.now();
 
 /* ---------- economy ---------- */
 const totalFloors=()=>S.towers.reduce((a,t)=>a+t.h,0);
-const bonus=(src=S)=>UPG.reduce((a,u)=>a+((src.up||{})[u.id]?u.b:0),0)+(src.svc||[]).reduce((a,v)=>a+(LM[v.type]?LM[v.type].b:0),0);
+const bonus=(src=S)=>UPG.reduce((a,u)=>a+((src.up||{})[u.id]?u.b:0),0)+(src.svc||[]).reduce((a,v)=>a+(LM[v.type]?LM[v.type].b:PK[v.type]&&PK[v.type].b?PK[v.type].b:0),0);
 let EMK='',EMV=null;
 function econ(src=S){
   const mk=(src===S?'s':'v')+Math.floor(Date.now()/864e5)+JSON.stringify(src.land||[])+JSON.stringify(src.up||{})+src.towers.map(t=>t.gx+','+t.gy+t.z+t.h+'L'+towerLv(t)).join(';')+'|'+(src.svc||[]).map(v=>v.type+v.gx+','+v.gy).join(';');
@@ -389,7 +422,8 @@ function econ(src=S){
   const base=Math.round(wf.res*3),jobs=f.com*2+f.off*3+f.ind*4;
   const shops=f.res?Math.min(1,f.com/(f.res*.3)):1;
   const work=base?Math.min(1,jobs/base):1;
-  const cov=k=>base?Math.min(1,sv[k]*SVC[k].cap/base):1;
+  const pcap=(src.svc||[]).reduce((a,v)=>a+(PK[v.type]?PK[v.type].cap:0),0);
+  const cov=k=>base?Math.min(1,(sv[k]*SVC[k].cap+(k==='park'?pcap:0))/base):1;
   const parks=cov('park'),schools=cov('school'),health=cov('hospital');
   const happy=f.res?(shops+work+parks+schools+health)/5:1;
   const pop=Math.round(base*(.5+.5*happy)*(happy>=.8?1.1:1));
@@ -652,11 +686,15 @@ const ACH=[
  {id:'share',n:'Show-off',d:'Share your city with a friend',ok:()=>!!S.st.shared},
  {id:'photo',n:'Shutterbug',d:'Save a photo of your city',ok:()=>!!S.st.photo},
  {id:'req5',n:'Good neighbour',d:'Complete 5 citizen requests',ok:()=>(S.st.req|0)>=5},
+ {id:'parks5',n:'Park life',d:'Own 5 different kinds of park',ok:()=>new Set(S.svc.filter(v=>isPark(v.type)).map(v=>v.type)).size>=5},
+ {id:'clv10',n:'Rising city',d:'Reach city level 10',ok:()=>cityLv()>=10},
+ {id:'clv20',n:'Metropolis',d:'Reach city level 20',ok:()=>cityLv()>=20},
  {id:'land3',n:'Land baron',d:'Own the waterfront, hill and island',ok:()=>Object.keys(LAND).every(k=>S.land.some(L=>L.type===k))}];
 let achQ=[],achT=0;
 function checkAch(){if(VISIT)return[];if(!S.ach||typeof S.ach!=='object')S.ach={};const out=[];for(const a of ACH){if(S.ach[a.id])continue;let ok=false;try{ok=a.ok()}catch(e){}if(ok){S.ach[a.id]=Date.now();S.coins+=25;out.push(a)}}
-  if(out.length){save();achQ.push(...out);if(!achT)achNext()}return out}
-function achNext(){const a=achQ.shift();if(!a){achT=0;return}const el=$('ach');el.querySelector('b').textContent=a.n;el.querySelector('span').textContent=a.d+' · +25 coins';el.classList.remove('on');void el.offsetWidth;el.classList.add('on');[784,988,1319].forEach((f,i)=>tone(f,.2,'triangle',.12,0,i*.08));buzz(25);coinsUI();achT=setTimeout(()=>{el.classList.remove('on');achT=setTimeout(achNext,350)},2600)}
+  {const l=cityLv();if(S.clv==null)S.clv=l;else if(l>S.clv){let rw=0;const un=[];for(let k=S.clv+1;k<=l;k++){rw+=k*20;un.push(...lvUnlocks(k))}S.clv=l;S.coins+=rw;save();achQ.push({h:'City level up',n:'City level '+l,sub:'+'+rw+' coins'+(un.length?' · Unlocked: '+un.join(', '):'')})}}
+  if(out.length)save();if(achQ.length&&!achT)achNext();return out}
+function achNext(){const a=achQ.shift();if(!a){achT=0;return}const el=$('ach');el.querySelector('small').textContent=a.h||'Trophy unlocked';el.querySelector('b').textContent=a.n;el.querySelector('span').textContent=a.sub||(a.d+' · +25 coins');el.classList.remove('on');void el.offsetWidth;el.classList.add('on');[784,988,1319].forEach((f,i)=>tone(f,.2,'triangle',.12,0,i*.08));buzz(25);coinsUI();achT=setTimeout(()=>{el.classList.remove('on');achT=setTimeout(achNext,350)},a.sub?3800:2600)}
 function addLand(src,type){
   for(let g=0;g<4;g++){let best=null,bd=-1e9;const c=(src.gn-2)/2;
     for(let by=0;by<src.gn;by+=3)for(let bx=0;bx<src.gn;bx+=3){if(src.land.some(L=>L.bx===bx&&L.by===by))continue;
@@ -666,7 +704,7 @@ function addLand(src,type){
     src.gn+=3}
 }
 const REQ={
- park:{l:'We would love a park nearby',ic:'🌳',z:['res','off'],hint:'Buy a park in the Shop and move it within 2 lots.',ok:(t,N)=>N.some(q=>q.type==='park')},
+ park:{l:'We would love a park nearby',ic:'🌳',z:['res','off'],hint:'Buy a park in the Shop and move it within 2 lots.',ok:(t,N)=>N.some(q=>isPark(q.type))},
  shop:{l:'Somewhere to shop close by, please',ic:'🛍️',z:['res'],hint:'Set a nearby building to Shops, or move a shop within 2 lots.',ok:(t,N)=>N.some(q=>q.f&&q.z==='com')},
  bus:{l:'Can we get a bus stop?',ic:'🚌',z:['res','com','off'],hint:'Buy a bus stop in the Shop and move it within 2 lots.',ok:(t,N)=>N.some(q=>q.type==='bus'||q.type==='station')},
  school:{l:'Our kids need a school close by',ic:'🏫',z:['res'],hint:'Buy a school in the Shop and move it within 2 lots.',ok:(t,N)=>N.some(q=>q.type==='school')},
@@ -941,7 +979,7 @@ const CAM={x:0,y:0,z:1};
 const TWD=56,THD=28,FH1=4.2;
 function isBuild(x,y,src){return x%3!==2&&y%3!==2&&!(src&&src.land&&src.land.length&&landAt(src,x,y)==='water')}
 function lotsOf(src){return[...src.towers,...(src.svc||[])]}
-function isBig(o){return!!(o&&!o.f&&LM[o.type]&&LM[o.type].big)}
+function isBig(o){return!!(o&&!o.f&&((LM[o.type]&&LM[o.type].big)||(PK[o.type]&&PK[o.type].big)))}
 function tilesOf(o){return isBig(o)?[[o.gx,o.gy],[o.gx+1,o.gy],[o.gx,o.gy+1],[o.gx+1,o.gy+1]]:[[o.gx,o.gy]]}
 function freeTile(src,used){
   for(;;){const n=src.gn,c=(n-2)/2;let best=null,bd=1e9;
@@ -968,7 +1006,7 @@ function nbrs(src,o,x,y){
 function nbBonus(src,o,x=o.gx,y=o.gy){
   if(!o||!o.f)return{m:1,why:[]};
   const N=nbrs(src,o,x,y),c={res:0,com:0,off:0,ind:0,svc:0,park:0,bus:0};
-  for(const q of N){if(q.f)c[q.z]++;else{c.svc++;if(q.type==='park')c.park++;if(q.type==='bus'||q.type==='station')c.bus++}}
+  for(const q of N){if(q.f)c[q.z]++;else{c.svc++;if(isPark(q.type))c.park++;if(q.type==='bus'||q.type==='station')c.bus++}}
   let m=1;const why=[];const add=(v,t)=>{if(v){m+=v;why.push((v>0?'+':'')+Math.round(v*100)+'% '+t)}};
   if(o.z==='res'){add(Math.min(.3,.1*c.svc),'from nearby services');add(Math.min(.15,.05*c.com),'from nearby shops');add(-Math.min(.45,.15*c.ind),'from nearby industry')}
   else if(o.z==='com'){add(Math.min(.45,.15*c.res),'from nearby homes');add(-Math.min(.3,.1*c.ind),'from nearby industry')}
@@ -1008,6 +1046,72 @@ function winQuad(P,X,Y,hx,hy,face,u0,u1,za,zb){
 }
 function isoTree(X,Y,s,dk){cx.fillStyle=tn('#6b4a32',0,dk);cx.fillRect(X-.8,Y-5*s,1.6,5*s);cx.fillStyle=tn('#3fa86a',0,dk);cx.beginPath();cx.arc(X,Y-7*s,4*s,0,7);cx.fill();cx.fillStyle=tn('#57c27f',0,dk);cx.beginPath();cx.arc(X+1.3*s,Y-8.3*s,2.3*s,0,7);cx.fill()}
 let HITS=[],OVL=[];
+function pinkTree(X,Y,s,dk){cx.fillStyle=tn('#6b4a32',0,dk);cx.fillRect(X-.8,Y-5*s,1.6,5*s);cx.fillStyle=tn('#ffb7d0',0,dk);cx.beginPath();cx.arc(X,Y-7*s,4.2*s,0,7);cx.fill();cx.fillStyle=tn('#ffd6e4',0,dk);cx.beginPath();cx.arc(X+1.3*s,Y-8.3*s,2.3*s,0,7);cx.fill()}
+function pine(X,Y,s,dk){cx.fillStyle=tn('#6b4a32',0,dk);cx.fillRect(X-.7,Y-3*s,1.4,3*s);cx.fillStyle=tn('#2f7a4a',0,dk);cx.beginPath();cx.moveTo(X-4*s,Y-3*s);cx.lineTo(X,Y-14*s);cx.lineTo(X+4*s,Y-3*s);cx.fill();cx.fillStyle=tn('#3f9a5e',0,dk);cx.beginPath();cx.moveTo(X-3*s,Y-7*s);cx.lineTo(X,Y-15*s);cx.lineTo(X+3*s,Y-7*s);cx.fill()}
+function fence(X,Y,hx,hy,dk){cx.strokeStyle=tn('#8a6a4a',0,dk);cx.lineWidth=.8;for(const z of [1.5,3.5]){cx.beginPath();cx.moveTo(X-hx,Y-z);cx.lineTo(X,Y+hy-z);cx.lineTo(X+hx,Y-z);cx.lineTo(X,Y-hy-z);cx.closePath();cx.stroke()}
+  cx.fillStyle=tn('#8a6a4a',0,dk);for(let k=0;k<=4;k++){const u=k/4;for(const [ax,ay,bx,by] of [[-hx,0,0,hy],[0,hy,hx,0],[hx,0,0,-hy],[0,-hy,-hx,0]])cx.fillRect(X+ax+(bx-ax)*u-.4,Y+ay+(by-ay)*u-4,.8,4)}}
+function drawPark(ty,X,Y,dk,i){
+  const g=(c)=>tn(c,0,dk),lamp=dk>.5;
+  if(ty==='playground'){cx.fillStyle=g('#e8d39a');diamond(X,Y,TWD*.32,THD*.32);cx.fill();
+    cx.strokeStyle=g('#e2574a');cx.lineWidth=1.2;cx.beginPath();cx.moveTo(X-12,Y);cx.lineTo(X-9,Y-12);cx.lineTo(X-6,Y);cx.moveTo(X+2,Y-6);cx.lineTo(X+5,Y-18+6);cx.lineTo(X+8,Y-6);cx.moveTo(X-9,Y-12);cx.lineTo(X+5,Y-12);cx.stroke();
+    cx.strokeStyle=g('#555');cx.lineWidth=.6;const sw=Math.sin(T*2+i)*2;cx.beginPath();cx.moveTo(X-5,Y-12);cx.lineTo(X-5+sw,Y-5);cx.moveTo(X,Y-12);cx.lineTo(X+sw,Y-5);cx.stroke();cx.fillStyle=g('#ffc145');cx.fillRect(X-6+sw,Y-5.5,7,1.4);
+    cx.fillStyle=g('#5aa9ff');isoBox(X+8,Y+3,2.5,1.25,0,9,g('#5aa9ff'),tn('#5aa9ff',.25,dk),g('#7fc0ff'));cx.fillStyle=g('#ff9f6b');cx.beginPath();cx.moveTo(X+6,Y-6);cx.lineTo(X+15,Y+6);cx.lineTo(X+12,Y+7);cx.lineTo(X+5,Y-4);cx.fill();return Y-16}
+  if(ty==='garden'){cx.strokeStyle=g('#e8dcc8');cx.lineWidth=2;cx.beginPath();cx.moveTo(X-TWD*.3,Y);cx.lineTo(X+TWD*.3,Y);cx.moveTo(X,Y-THD*.3);cx.lineTo(X,Y+THD*.3);cx.stroke();
+    const C=['#ff5a7a','#ffc145','#c48bff','#ff9f6b','#ffffff','#5aa9ff'];for(let k=0;k<44;k++){const a=hash(i*91+k),b=hash(i*37+k*3);const u=a*2-1,v=b*2-1;if(Math.abs(u)+Math.abs(v)>.95||Math.abs(u)<.08||Math.abs(v)<.12)continue;cx.fillStyle=g(C[k%6]);cx.beginPath();cx.arc(X+u*TWD*.38,Y+v*THD*.38-1,1.3,0,7);cx.fill()}
+    cx.fillStyle=g('#fff');cx.beginPath();cx.arc(X,Y-1,2.2,0,7);cx.fill();return Y-8}
+  if(ty==='pond'){cx.fillStyle=g('#3d8fc9');cx.beginPath();cx.ellipse(X,Y,TWD*.3,THD*.3,0,0,7);cx.fill();cx.strokeStyle=g('#8fd0f5');cx.lineWidth=1;cx.beginPath();cx.ellipse(X,Y,TWD*.3,THD*.3,0,0,7);cx.stroke();
+    for(const [dx,dy] of [[-16,-2],[15,3],[12,-5]]){cx.strokeStyle=g('#3f7a3a');cx.lineWidth=.8;cx.beginPath();for(let k=-1;k<=1;k++){cx.moveTo(X+dx+k*1.5,Y+dy);cx.lineTo(X+dx+k*2,Y+dy-6)}cx.stroke()}
+    OVL.push({k:'duck',x:X,y:Y,r:TWD*.18,ph:i});isoTree(X-10,Y-7,.8,dk);return Y-10}
+  if(ty==='dog'){cx.fillStyle=g('#b9d98a');diamond(X,Y,TWD*.36,THD*.36);cx.fill();fence(X,Y,TWD*.36,THD*.36,dk);isoTree(X+8,Y-3,.9,dk);
+    cx.fillStyle=g('#e2574a');cx.beginPath();cx.arc(X-4+Math.sin(T*1.7+i)*6,Y+3,1.2,0,7);cx.fill();OVL.push({k:'dog',x:X,y:Y+1,ph:i});return Y-10}
+  if(ty==='skate'){cx.fillStyle=g('#b8bcc8');diamond(X,Y,TWD*.38,THD*.38);cx.fill();cx.fillStyle=g('#8d93a3');cx.beginPath();cx.ellipse(X+4,Y+2,9,4.5,0,0,7);cx.fill();cx.fillStyle=g('#6d7384');cx.beginPath();cx.ellipse(X+4,Y+3,6,3,0,0,7);cx.fill();
+    cx.fillStyle=g('#c9ced9');cx.beginPath();cx.moveTo(X-16,Y-1);cx.lineTo(X-6,Y-6);cx.lineTo(X-6,Y-13);cx.quadraticCurveTo(X-9,Y-4,X-16,Y-1);cx.fill();cx.fillStyle=g('#9aa0ae');cx.beginPath();cx.moveTo(X-6,Y-6);cx.lineTo(X-2,Y-4);cx.lineTo(X-2,Y-11);cx.lineTo(X-6,Y-13);cx.fill();
+    OVL.push({k:'skater',x:X+4,y:Y+2,ph:i});return Y-14}
+  if(ty==='court'){cx.fillStyle=g('#d9773a');diamond(X,Y,TWD*.38,THD*.38);cx.fill();cx.strokeStyle='rgba(255,255,255,.85)';cx.lineWidth=.7;diamond(X,Y,TWD*.33,THD*.33);cx.stroke();cx.beginPath();cx.moveTo(X-TWD*.165,Y-THD*.165);cx.lineTo(X+TWD*.165,Y+THD*.165);cx.stroke();cx.beginPath();cx.ellipse(X,Y,4,2,0,0,7);cx.stroke();
+    for(const sg of [-1,1]){const hx=X+sg*TWD*.27,hy=Y-sg*THD*.27;cx.fillStyle=g('#555');cx.fillRect(hx-.5,hy-13,1,13);cx.fillStyle=g('#fff');cx.fillRect(hx-3,hy-16,6,4);cx.strokeStyle=g('#e2574a');cx.lineWidth=.8;cx.beginPath();cx.ellipse(hx,hy-12,2,.8,0,0,7);cx.stroke()}
+    cx.fillStyle='#ff8a3a';cx.beginPath();cx.arc(X+Math.sin(T*2.2+i)*7,Y-3-Math.abs(Math.sin(T*6+i))*5,1.4,0,7);cx.fill();return Y-17}
+  if(ty==='zen'){cx.fillStyle=g('#efe4cc');diamond(X,Y,TWD*.38,THD*.38);cx.fill();cx.strokeStyle=g('#d8c8a8');cx.lineWidth=.6;for(let k=-3;k<=3;k++){cx.beginPath();cx.moveTo(X-TWD*.3+Math.abs(k)*3,Y+k*2.2);cx.lineTo(X+TWD*.3-Math.abs(k)*3,Y+k*2.2);cx.stroke()}
+    cx.fillStyle=g('#8d93a3');cx.beginPath();cx.ellipse(X+6,Y+2,3.5,2,0,0,7);cx.fill();cx.beginPath();cx.ellipse(X+11,Y-1,2.2,1.3,0,0,7);cx.fill();
+    pinkTree(X-9,Y-1,1.25,dk);cx.fillStyle=g('#a8a8a8');cx.fillRect(X+13,Y-8,3,8);cx.fillStyle=g('#8a8a8a');cx.fillRect(X+11.5,Y-10,6,2);cx.fillStyle=lamp?'#ffe9a8':g('#d0d0d0');cx.fillRect(X+13.5,Y-7.5,2,2);return Y-20}
+  if(ty==='plaza'){cx.fillStyle=g('#e6ded2');diamond(X,Y,TWD*.4,THD*.4);cx.fill();cx.strokeStyle=g('#cfc4b4');cx.lineWidth=.5;for(let k=-2;k<=2;k++){cx.beginPath();cx.moveTo(X-TWD*.2+k*5,Y-THD*.2+k*-2.5);cx.lineTo(X+TWD*.2+k*5,Y+THD*.2+k*-2.5);cx.stroke()}
+    cx.fillStyle=g('#9fd6f5');cx.beginPath();cx.ellipse(X,Y+1,10,5,0,0,7);cx.fill();cx.strokeStyle=g('#b8b2a6');cx.lineWidth=1.2;cx.beginPath();cx.ellipse(X,Y+1,10,5,0,0,7);cx.stroke();
+    isoBox(X,Y,3,1.5,0,7,g('#b8b2a6'),tn('#b8b2a6',.2,dk),g('#d0cabe'));cx.fillStyle=g('#7a9a8a');cx.fillRect(X-1.3,Y-17,2.6,10);cx.beginPath();cx.arc(X,Y-18.5,2,0,7);cx.fill();cx.fillRect(X+1,Y-16,3.5,1.2);OVL.push({k:'fount',x:X-6,y:Y+2});return Y-22}
+  if(ty==='grove'){for(let k=0;k<7;k++){const u=hash(i*13+k)*2-1,v=hash(i*29+k*5)*2-1;if(Math.abs(u)+Math.abs(v)>1)continue;}
+    const P=[[-12,-1,1.1],[0,-6,1.3],[11,-1,1],[-5,4,1.15],[6,5,1.05],[0,1,.9]];P.sort((a,b)=>a[1]-b[1]);for(const [dx,dy,sc] of P)(dx+dy)%2?pine(X+dx,Y+dy,sc,dk):isoTree(X+dx,Y+dy,sc*1.2,dk);return Y-20}
+  if(ty==='veg'){for(let k=0;k<4;k++){const off=-9+k*5;cx.fillStyle=g('#7a5a3a');cx.beginPath();cx.moveTo(X-16+off*.5,Y+off*.5-4);cx.lineTo(X-4+off*.5,Y+off*.5+2);cx.lineTo(X-2+off*.5,Y+off*.5+1);cx.lineTo(X-14+off*.5,Y+off*.5-5);cx.fill();cx.fillStyle=g(k%2?'#5ab04a':'#ff7b6b');for(let q=0;q<4;q++){cx.beginPath();cx.arc(X-14+off*.5+q*3,Y+off*.5-3.5+q*1.5,1,0,7);cx.fill()}}
+    const a=8;isoBox(X+9,Y-2,a,a/2,0,9,lamp?'rgba(255,233,168,.6)':'rgba(200,240,230,.75)',lamp?'rgba(230,210,150,.6)':'rgba(170,220,210,.75)',null);cx.fillStyle=lamp?'rgba(255,233,168,.6)':'rgba(220,250,240,.8)';cx.beginPath();cx.moveTo(X+9-a,Y-11);cx.lineTo(X+9,Y-16);cx.lineTo(X+9+a,Y-11);cx.lineTo(X+9,Y-2-9+a/2);cx.fill();cx.fillStyle=g('#5ab04a');cx.beginPath();cx.arc(X+8,Y-5,2,0,7);cx.fill();return Y-17}
+  return Y;
+}
+function drawBigPark(ty,X,Y,dk){
+  const g=(c)=>tn(c,0,dk),HX=TWD*.95,HY=THD*.95,lamp=dk>.5;
+  if(ty==='central'){cx.fillStyle=g('#5cb85c');diamond(X,Y,HX,HY);cx.fill();cx.fillStyle=g('#3d8fc9');cx.beginPath();cx.ellipse(X+10,Y+2,22,10,0,0,7);cx.fill();cx.strokeStyle=g('#8fd0f5');cx.lineWidth=1;cx.stroke();
+    cx.strokeStyle=g('#e8dcc8');cx.lineWidth=2;cx.beginPath();cx.ellipse(X,Y,HX*.7,HY*.7,0,0,7);cx.stroke();cx.beginPath();cx.moveTo(X-HX*.95,Y);cx.lineTo(X-HX*.3,Y);cx.moveTo(X,Y-HY*.95);cx.lineTo(X,Y-HY*.5);cx.stroke();
+    OVL.push({k:'duck',x:X+10,y:Y+2,r:12,ph:1});OVL.push({k:'fount',x:X-24,y:Y-4});
+    const T2=[[-36,-2],[-28,-8],[-20,6],[-10,-14],[2,-18],[16,-14],[30,-6],[36,2],[-6,14],[8,18],[22,12],[-24,-14]];T2.sort((a,b)=>a[1]-b[1]);for(const [dx,dy] of T2)isoTree(X+dx,Y+dy,1.1,dk);return Y-22}
+  if(ty==='golf'){cx.fillStyle=g('#6cbf6a');diamond(X,Y,HX,HY);cx.fill();cx.fillStyle=g('#8fd88a');cx.beginPath();cx.ellipse(X,Y,HX*.75,HY*.38,-.45,0,7);cx.fill();cx.fillStyle=g('#a6e8a0');cx.beginPath();cx.ellipse(X+22,Y-6,10,5,0,0,7);cx.fill();
+    cx.fillStyle=g('#efe0a8');cx.beginPath();cx.ellipse(X+8,Y+4,6,3,0,0,7);cx.fill();cx.beginPath();cx.ellipse(X-14,Y-8,5,2.5,0,0,7);cx.fill();cx.fillStyle=g('#3d8fc9');cx.beginPath();cx.ellipse(X-20,Y+8,9,4,0,0,7);cx.fill();
+    cx.fillStyle='#ddd';cx.fillRect(X+22,Y-22,.8,16);cx.fillStyle='#e2574a';OVL.push({k:'flag',x:X+22.8,y:Y-22});cx.fillStyle='#22183f';cx.beginPath();cx.ellipse(X+22.4,Y-6,1.2,.6,0,0,7);cx.fill();
+    for(const [dx,dy] of [[-38,0],[-30,-10],[30,8],[38,0],[-6,-20],[6,20]])pine(X+dx,Y+dy,.9,dk);
+    cx.fillStyle='#fff';cx.fillRect(X-30,Y+4,5,2.5);return Y-24}
+  if(ty==='botanic'){cx.fillStyle=g('#6cbf6a');diamond(X,Y,HX,HY);cx.fill();cx.strokeStyle=g('#e8dcc8');cx.lineWidth=2;cx.beginPath();cx.moveTo(X-HX*.8,Y);cx.lineTo(X+HX*.8,Y);cx.stroke();
+    const dome=(x,y,r)=>{cx.fillStyle=lamp?'rgba(255,233,168,.55)':'rgba(200,245,235,.7)';cx.beginPath();cx.ellipse(x,y,r,r*.5,0,0,Math.PI);cx.lineTo(x-r,y);cx.ellipse(x,y,r,r*1.05,0,Math.PI,0);cx.fill();cx.strokeStyle='rgba(255,255,255,.8)';cx.lineWidth=.6;for(let k=-2;k<=2;k++){cx.beginPath();cx.ellipse(x,y,Math.abs(k)/2.5*r+.1,r*1.05,0,Math.PI,0);cx.stroke()}cx.beginPath();cx.ellipse(x,y-r*.5,r*.87,r*.25,0,Math.PI,0);cx.stroke();
+      cx.fillStyle=g('#3fa86a');for(let k=0;k<6;k++){cx.beginPath();cx.arc(x-r*.6+k*r*.24,y-3-hash(k+x)*r*.5,2.4,0,7);cx.fill()}};
+    dome(X-14,Y-4,16);dome(X+18,Y+4,11);for(const [dx,dy] of [[-36,2],[34,-6],[0,16],[-4,-18]])pinkTree(X+dx,Y+dy,1,dk);return Y-26}
+  if(ty==='fun'){cx.fillStyle=g('#e6ded2');diamond(X,Y,HX,HY);cx.fill();
+    cx.strokeStyle=g('#ff5a7a');cx.lineWidth=1.4;cx.beginPath();for(let k=0;k<=60;k++){const a=k/60*6.283;const px=X+Math.cos(a)*HX*.7,py=Y+Math.sin(a)*HY*.55-(14+10*Math.sin(a*2))*1;k?cx.lineTo(px,py):cx.moveTo(px,py)}cx.stroke();
+    cx.strokeStyle=g('#9aa5b8');cx.lineWidth=.6;cx.beginPath();for(let k=0;k<12;k++){const a=k/12*6.283,px=X+Math.cos(a)*HX*.7,py=Y+Math.sin(a)*HY*.55;cx.moveTo(px,py);cx.lineTo(px,py-(14+10*Math.sin(a*2)))}cx.stroke();
+    OVL.push({k:'coaster',x:X,y:Y,hx:HX*.7,hy:HY*.55});
+    isoBox(X-4,Y+2,8,4,0,6,g('#ffc145'),tn('#ffc145',.25,dk),null);cx.fillStyle=g('#ff5a7a');cx.beginPath();cx.moveTo(X-13,Y-4);cx.lineTo(X-4,Y-14);cx.lineTo(X+5,Y-4);cx.lineTo(X-4,Y);cx.fill();cx.fillStyle=g('#fff');cx.beginPath();cx.moveTo(X-4,Y-14);cx.lineTo(X-1,Y-4);cx.lineTo(X-4,Y);cx.fill();
+    for(const [dx,dy,c] of [[-30,4,'#5aa9ff'],[28,6,'#7ee0a1']]){cx.fillStyle=g(c);cx.beginPath();cx.moveTo(X+dx-6,Y+dy);cx.lineTo(X+dx,Y+dy-9);cx.lineTo(X+dx+6,Y+dy);cx.fill();cx.fillStyle=g('#fff');cx.fillRect(X+dx-4,Y+dy-1,8,2)}
+    if(lamp){cx.fillStyle='rgba(255,220,120,.25)';cx.beginPath();cx.ellipse(X,Y,HX*.8,HY*.6,0,0,7);cx.fill()}return Y-30}
+  if(ty==='zoo'){cx.fillStyle=g('#b9d98a');diamond(X,Y,HX,HY);cx.fill();cx.strokeStyle=g('#e8dcc8');cx.lineWidth=2;cx.beginPath();cx.moveTo(X-HX*.9,Y);cx.lineTo(X+HX*.9,Y);cx.moveTo(X,Y-HY*.9);cx.lineTo(X,Y+HY*.9);cx.stroke();
+    fence(X-HX*.45,Y-HY*.1,HX*.38,HY*.38,dk);fence(X+HX*.45,Y+HY*.1,HX*.38,HY*.38,dk);
+    cx.fillStyle=g('#9fd6f5');cx.beginPath();cx.ellipse(X+2,Y+HY*.5,10,4,0,0,7);cx.fill();cx.fillStyle='#22183f';for(const dx of [-3,1,5]){cx.beginPath();cx.ellipse(X+dx,Y+HY*.5-1-Math.abs(Math.sin(T*3+dx))*1.2,1,1.6,0,0,7);cx.fill()}
+    const gx=X-HX*.45+Math.sin(T*.4)*6,gy=Y-HY*.1;cx.fillStyle=g('#f2b933');cx.fillRect(gx-3,gy-6,6,3);cx.fillRect(gx+1.6,gy-15,1.4,9);cx.fillRect(gx+1,gy-16,3,2);cx.fillRect(gx-2.5,gy-3,1,3);cx.fillRect(gx+1.5,gy-3,1,3);cx.fillStyle=g('#8a5a2a');cx.fillRect(gx-1.5,gy-5.5,1.2,1.2);
+    const ex=X+HX*.45-Math.sin(T*.3)*5,ey=Y+HY*.1;cx.fillStyle=g('#9aa0ae');cx.beginPath();cx.ellipse(ex,ey-5,5,3.5,0,0,7);cx.fill();cx.beginPath();cx.arc(ex+5,ey-6,2.6,0,7);cx.fill();cx.fillRect(ex+6.5,ey-6,1.2,5);cx.fillRect(ex-3.5,ey-3,1.6,3);cx.fillRect(ex+1.5,ey-3,1.6,3);
+    for(const [dx,dy] of [[-30,-12],[30,-14],[-36,6],[36,8]])isoTree(X+dx,Y+dy,1,dk);return Y-22}
+  return Y;
+}
 function drawIsoTower(t,X,Y,dk,i,up){
   const p=PAL[t.p],sk=SKIN[t.sk]||SKIN.classic,z=t.z;
   let F=sk.f||p.f,Tr=sk.t||p.t,Wl=sk.w||p.w;
@@ -1056,7 +1160,7 @@ function drawIsoTower(t,X,Y,dk,i,up){
   return top-ah;
 }
 function drawIsoService(v,X,Y,dk,i){
-  const ty=v.type;
+  const ty=v.type;if(PK[ty])return drawPark(ty,X,Y,dk,i);
   if(ty==='park'){cx.fillStyle=tn('#4caf6e',0,dk);diamond(X,Y,TWD*.42,THD*.42);cx.fill();cx.fillStyle=tn('#e8dcc8',0,dk);cx.fillRect(X-TWD*.3,Y-.8,TWD*.6,1.6);
     cx.fillStyle=tn('#9fd6f5',0,dk);cx.beginPath();cx.ellipse(X+6,Y+3,5,2.5,0,0,7);cx.fill();OVL.push({k:'fount',x:X+6,y:Y+2});
     isoTree(X-12,Y-2,1.1,dk);isoTree(X+2,Y-7,.9,dk);isoTree(X-3,Y+6,1,dk);isoTree(X+15,Y-1,.8,dk);return Y-14}
@@ -1081,7 +1185,7 @@ function drawIsoService(v,X,Y,dk,i){
   return Y;
 }
 function drawBig(o,X,Y,dk){
-  const ty=o.type,S2=1.9;
+  const ty=o.type,S2=1.9;if(PK[ty])return drawBigPark(ty,X,Y,dk);
   if(ty==='stadium'){cx.fillStyle=tn('#5a6b8a',.3,dk);cx.beginPath();cx.ellipse(X,Y,TWD*.46*S2,THD*.46*S2,0,0,Math.PI);cx.fill();cx.fillRect(X-TWD*.46*S2,Y-12,TWD*.92*S2,12);
     cx.fillStyle=tn('#5a6b8a',0,dk);cx.beginPath();cx.ellipse(X,Y-12,TWD*.46*S2,THD*.46*S2,0,0,7);cx.fill();
     cx.fillStyle=tn('#3d4a63',0,dk);cx.beginPath();cx.ellipse(X,Y-11,TWD*.36*S2,THD*.36*S2,0,0,7);cx.fill();
@@ -1183,6 +1287,10 @@ function drawIso(cam,cy,interactive){
     else if(o.k==='fount'){const ph=Math.sin(T*4)*1;cx.fillStyle='rgba(220,240,255,.9)';cx.fillRect(o.x-.6,o.y-6+ph,1.2,6-ph)}
     else if(o.k==='plane'){const t=(T*.12)%1.4,u=Math.min(1,t),x=o.q0[0]+(o.q1[0]-o.q0[0])*u,y=o.q0[1]+(o.q1[1]-o.q0[1])*u-(t>.6?(t-.6)*60:0);if(t<1.2){cx.fillStyle='#fff';cx.beginPath();cx.ellipse(x,y-2,6,1.8,Math.atan2(o.q1[1]-o.q0[1],o.q1[0]-o.q0[0]),0,7);cx.fill();cx.fillStyle='#5aa9ff';cx.fillRect(x-1,y-5,2,6)}}
     else if(o.k==='train'){const u=((T*.15)%1.6)-.3;for(let c=0;c<3;c++){const uu=u-c*.12;if(uu<0||uu>1)continue;const x=o.q0[0]+(o.q1[0]-o.q0[0])*uu,y=o.q0[1]+(o.q1[1]-o.q0[1])*uu;cx.fillStyle=c?'#e2574a':'#ffc145';cx.beginPath();cx.moveTo(x-o.ax*.05,y-o.ay*.05-5);cx.lineTo(x+o.ax*.05,y+o.ay*.05-5);cx.lineTo(x+o.ax*.05,y+o.ay*.05);cx.lineTo(x-o.ax*.05,y-o.ay*.05);cx.fill()}}
+    else if(o.k==='duck'){for(let k=0;k<2;k++){const a=T*.5+o.ph+k*2.6,dx=o.x+Math.cos(a)*o.r,dy=o.y+Math.sin(a)*o.r*.45;cx.fillStyle='#fff';cx.beginPath();cx.ellipse(dx,dy-1,2,1.2,0,0,7);cx.fill();cx.beginPath();cx.arc(dx+(Math.sin(a)>0?-1.5:1.5),dy-2.6,1,0,7);cx.fill();cx.fillStyle='#ffa020';cx.fillRect(dx+(Math.sin(a)>0?-3:2.2),dy-2.8,.9,.6)}}
+    else if(o.k==='dog'){const t=T*1.7+o.ph,dx=o.x+Math.sin(t)*9,dy=o.y+Math.cos(t*1.3)*3,jump=Math.abs(Math.sin(T*8+o.ph))*1.2;cx.fillStyle='#8a5a2a';cx.fillRect(dx-2.5,dy-3-jump,5,2);cx.fillRect(dx+(Math.cos(t)>0?2:-3.5),dy-4.5-jump,1.6,1.8)}
+    else if(o.k==='skater'){const a=T*1.6+o.ph,sx=o.x+Math.cos(a)*6,sy=o.y+Math.sin(a)*2.6-Math.max(0,Math.sin(a*2))*2;cx.fillStyle='#e2574a';cx.fillRect(sx-.8,sy-6,1.6,3);cx.fillStyle='#3a2516';cx.beginPath();cx.arc(sx,sy-7,1,0,7);cx.fill();cx.fillStyle='#22183f';cx.fillRect(sx-2,sy-3,4,.8)}
+    else if(o.k==='coaster'){for(let c=0;c<3;c++){const a=T*1.1-c*.18,px=o.x+Math.cos(a)*o.hx,py=o.y+Math.sin(a)*o.hy-(14+10*Math.sin(a*2));cx.fillStyle=c?'#ffc145':'#5aa9ff';cx.beginPath();cx.arc(px,py-1.2,2,0,7);cx.fill()}}
     else if(o.k==='boat'){const a=T*.35+o.ph,bx=o.x+Math.cos(a)*TWD*.45,by=o.y+Math.sin(a)*THD*.45,bob=Math.sin(T*3+o.ph)*.6;cx.fillStyle='#fff';cx.beginPath();cx.moveTo(bx-5,by-1+bob);cx.lineTo(bx+5,by-1+bob);cx.lineTo(bx+3,by+1.5+bob);cx.lineTo(bx-3,by+1.5+bob);cx.fill();cx.fillStyle='#ccc';cx.fillRect(bx-.4,by-10+bob,.8,9);cx.fillStyle=o.ph%2?'#ff7b6b':'#ffc145';cx.beginPath();cx.moveTo(bx+.5,by-10+bob);cx.lineTo(bx+5,by-2+bob);cx.lineTo(bx+.5,by-2+bob);cx.fill();cx.strokeStyle='rgba(255,255,255,.5)';cx.lineWidth=.6;cx.beginPath();cx.ellipse(bx,by+1.5,6,1.5,0,0,7);cx.stroke()}
     else if(o.k==='flag'){cx.fillStyle='#5aa9ff';cx.fillRect(o.x,o.y+Math.sin(T*5)*.4,6,4)}
   }
@@ -1268,8 +1376,9 @@ function refreshHome(){
   cb.hidden=b<1;cb.textContent='Collect '+fmt(b)+' coins from your city';
   const tb=S.daily[dayKey()],dd=DIST[DK[hashStr('stack-city-'+dayKey())%DK.length]].n;
   $('dsub').textContent=(tb!=null?'Best today: '+tb+' floors · ':'')+'Today: '+dd+' · double coins';
+  {const l=cityLv(),x=cityXP(),a=lvNeed(l),b2=lvNeed(l+1);$('clvN').textContent='City level '+l;$('clvB').style.width=(l>=30?100:Math.min(100,(x-a)/(b2-a)*100))+'%';let nx='';for(let k=l+1;k<=30&&!nx;k++){const u=lvUnlocks(k);if(u.length)nx='Lv '+k+': '+u[0]+(u.length>1?' +'+(u.length-1):'')}$('clvS').textContent=l>=30?'Max level':(b2-x)+' XP to next'+(nx?' · '+nx:'')}
   {const si=streakInfo(),b=$('streak');b.hidden=!si;if(si)b.innerHTML='Claim daily reward · +'+si.r+'<small>'+(si.n>1?'Day '+si.n+' streak, keep it going':'Come back each day for bigger rewards')+'</small>'}
-  {const cheap=UPG.some(u=>!S.up[u.id]&&S.coins>=u.c)||Object.keys(SKIN).some(k=>!S.skins.includes(k)&&!SKIN[k].ms&&S.coins>=SKIN[k].c)||Object.keys(LM).some(k=>LM[k].c&&!S.svc.some(x=>x.type===k)&&S.coins>=LM[k].c);
+  {const cheap=UPG.some(u=>!S.up[u.id]&&S.coins>=u.c)||Object.keys(SKIN).some(k=>!S.skins.includes(k)&&!SKIN[k].ms&&!(SKIN[k].lv&&cityLv()<SKIN[k].lv)&&S.coins>=SKIN[k].c)||Object.keys(PK).some(k=>cityLv()>=PK[k].lv&&S.coins>=PK[k].c&&!S.svc.some(v=>v.type===k))||Object.keys(LM).some(k=>LM[k].c&&!S.svc.some(x=>x.type===k)&&S.coins>=LM[k].c);
    $('bShop').classList.toggle('dot',cheap);$('bCity').classList.toggle('dot',(S.req||[]).some(reqOk));$('bGoals').classList.toggle('dot',S.seenG!==dayKey())}
   const SR=SRC(),E=econ(SR);s.n=SR.towers.length+(SR.svc||[]).length;
   $('cityT').textContent=VISIT?"A friend's city":'Your city';$('bShare').hidden=!!VISIT;
@@ -1304,7 +1413,7 @@ function renderShop(){
     return '<div class="item'+(own?' done':'')+'"><div class="sw" style="background:'+u.col+'"></div><div class="tx"><b>'+u.n+'</b><span>'+u.d+' Income +'+Math.round(u.b*100)+'%.</span></div>'+(own?'<span class="ok">Owned</span>':'<button data-buy="'+u.id+'"'+(S.coins<u.c?' disabled':'')+'>'+u.c+'</button>')+'</div>'}).join('');
   const sk=Object.keys(SKIN).map(k=>{const s=SKIN[k],own=S.skins.includes(k),on=S.skin===k;
     const sw=k==='classic'?'background:linear-gradient(135deg,#ff7b6b 0 33%,#2ec4b6 33% 66%,#ffc145 66%)':'background:'+s.f+';box-shadow:inset 0 -8px 0 '+s.t;
-    const act=on?'<span class="ok">In use</span>':own?'<button class="pri" data-use="'+k+'">Use</button>':s.ms?'<span class="ok" style="color:#8a7a66">Goal</span>':'<button data-skin="'+k+'"'+(S.coins<s.c?' disabled':'')+'>'+s.c+'</button>';
+    const act=on?'<span class="ok">In use</span>':own?'<button class="pri" data-use="'+k+'">Use</button>':s.lv&&cityLv()<s.lv?'<span class="lockt">City Lv '+s.lv+'</span>':s.ms?'<span class="ok" style="color:#8a7a66">Goal</span>':'<button data-skin="'+k+'"'+(S.coins<s.c?' disabled':'')+'>'+s.c+'</button>';
     return '<div class="item"><div class="sw" style="'+sw+'"></div><div class="tx"><b>'+s.n+'</b><span>'+s.d+'</span></div>'+act+'</div>'}).join('');
   const E=econ();
   const sv=Object.keys(SVC).map(k=>{const v=SVC[k],n=S.svc.filter(x=>x.type===k).length,c=Math.round(E[v.k]*100);
@@ -1313,7 +1422,10 @@ function renderShop(){
     return '<div class="item'+(own?' done':'')+'"><div class="sw" style="background:'+(k==='airport'?'#5a7a9c':'#c98a5a')+'"></div><div class="tx"><b>'+v.n+'</b><span>'+v.d+'</span></div>'+(own?'<span class="ok">Built</span>':'<button data-lm="'+k+'"'+(S.coins<v.c?' disabled':'')+'>'+v.c+'</button>')+'</div>'}).join('');
   const ld=Object.keys(LAND).map(k=>{const v=LAND[k],own=S.land.some(L=>L.type===k);
     return '<div class="item'+(own?' done':'')+'"><div class="sw" style="background:'+v.col+'"></div><div class="tx"><b>'+v.n+'</b><span>'+v.d+'</span></div>'+(own?'<span class="ok">Owned</span>':'<button data-land="'+k+'"'+(S.coins<v.c?' disabled':'')+'>'+v.c+'</button>')+'</div>'}).join('');
-  $('shopList').innerHTML='<h3>New land</h3><p class="hint">Each one adds a new block at the edge of your city with its own look and bonus.</p>'+ld+'<h3>Landmarks</h3><p class="hint">Big landmarks fill a whole city block and boost all income.</p>'+lm+'<h3>Services</h3><p class="hint">Parks, schools and hospitals make residents happier. Happy cities grow: at 80% happiness you get 10% more residents. Happiness is '+Math.round(E.happy*100)+'% right now.</p>'+sv+'<h3>City upgrades</h3><p class="hint">Upgrades appear in your city and boost your income. Your city saves up to '+CAP_H+' hours of coins, so check in often. Income comes from commercial, office and industrial buildings, which need residents to staff them. Neighbours matter: shops love homes, offices love shops and parks, industry likes industry, and homes dislike industry.</p>'+up+'<h3>Building skins</h3><p class="hint">Your chosen skin is used for every new tower.</p>'+sk;
+  const CL=cityLv();
+  const pk=Object.keys(PK).map(k=>{const v=PK[k],n=S.svc.filter(x=>x.type===k).length,lock=CL<v.lv,own=v.big&&n>0;
+    return '<div class="item'+(own?' done':'')+'"'+(lock?' style="opacity:.75"':'')+'><div class="sw" style="background:'+v.col+'"></div><div class="tx"><b>'+v.n+(n&&!v.big?' · you have '+n:'')+'</b><span>'+(lock?'Unlocks at city level '+v.lv+'. ':'')+v.d+'</span></div>'+(lock?'<span class="lockt">City Lv '+v.lv+'</span>':own?'<span class="ok">Built</span>':'<button data-pk="'+k+'"'+(S.coins<v.c?' disabled':'')+'>'+v.c+'</button>')+'</div>'}).join('');
+  $('shopList').innerHTML='<h3>Parks · city level '+CL+'</h3><p class="hint">Every park makes nearby homes happier and counts towards park coverage. Level up your city by building, stacking, finishing goals and requests to unlock more.</p>'+pk+'<h3>New land</h3><p class="hint">Each one adds a new block at the edge of your city with its own look and bonus.</p>'+ld+'<h3>Landmarks</h3><p class="hint">Big landmarks fill a whole city block and boost all income.</p>'+lm+'<h3>Services</h3><p class="hint">Parks, schools and hospitals make residents happier. Happy cities grow: at 80% happiness you get 10% more residents. Happiness is '+Math.round(E.happy*100)+'% right now.</p>'+sv+'<h3>City upgrades</h3><p class="hint">Upgrades appear in your city and boost your income. Your city saves up to '+CAP_H+' hours of coins, so check in often. Income comes from commercial, office and industrial buildings, which need residents to staff them. Neighbours matter: shops love homes, offices love shops and parks, industry likes industry, and homes dislike industry.</p>'+up+'<h3>Building skins</h3><p class="hint">Your chosen skin is used for every new tower.</p>'+sk;
   coinsUI();
 }
 function renderGoals(){
@@ -1332,11 +1444,15 @@ function renderGoals(){
 function zoneRow(el,t){
   el.textContent='';const zd=el.nextElementSibling;
   if(!t){if(zd)zd.textContent='';return}
-  for(const k of ZK){const Z=ZONE[k],b=document.createElement('button');b.textContent=Z.s;
+  const src={...S,towers:S.towers.filter(x=>x!==t)},E=econ(src),hasRes=E.f.res>0;
+  const need={res:!hasRes?1:E.jobs?Math.max(0,Math.min(1,(E.jobs-E.pop)/E.jobs)):0,com:hasRes?1-E.shops:0,off:hasRes?1-E.work:0,ind:hasRes?1-E.work:0};
+  for(const k of ZK){const Z=ZONE[k],b=document.createElement('button');const v=need[k],lab=v>=.5?'High need':v>=.15?'Some need':!hasRes&&k!=='res'?'Needs homes':'Not needed';
+    b.innerHTML='<b>'+Z.s+'</b><small class="nd'+(v>=.5?' hi':v>=.15?' md':'')+'">'+lab+'</small>';
     if(t.z===k){b.className='on';b.style.background=Z.c}
     b.addEventListener('click',e=>{e.stopPropagation();ac();sfx.click();accrue();t.z=k;S.lastZ=k;save();zoneRow(el,t);refreshHome();if(el.id==='iZone'){const ix=S.towers.indexOf(t);$('iName').textContent=towerName(t)+' · #'+(ix+1)}});
     el.appendChild(b)}
-  if(zd)zd.textContent=ZONE[t.z].n+': '+ZONE[t.z].d;
+  if(zd)zd.textContent=ZONE[t.z].n+': '+ZONE[t.z].d+' Without this building your city has '+fmt(E.pop)+' residents, '+fmt(E.jobs)+' jobs and '+Math.round(E.shops*100)+'% shop coverage. Pick a type marked High need to grow fastest.';
+  EMK='';
 }
 /* ---------- share links ---------- */
 function encodeCity(){
@@ -1422,9 +1538,10 @@ $('pickList').addEventListener('click',e=>{
 $('shopList').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;ac();
   if(b.dataset.buy){const u=UPG.find(x=>x.id===b.dataset.buy);if(!u||S.coins<u.c||S.up[u.id])return;accrue();S.coins-=u.c;S.up[u.id]=1;save();sfx.buy();toast(u.n+' added to your city');}
-  else if(b.dataset.skin){const k=b.dataset.skin,s=SKIN[k];if(S.coins<s.c||S.skins.includes(k))return;S.coins-=s.c;S.skins.push(k);S.skin=k;save();sfx.buy();toast(s.n+' skin unlocked and in use')}
+  else if(b.dataset.skin){const k=b.dataset.skin,s=SKIN[k];if(S.coins<s.c||S.skins.includes(k)||(s.lv&&cityLv()<s.lv))return;S.coins-=s.c;S.skins.push(k);S.skin=k;save();sfx.buy();toast(s.n+' skin unlocked and in use')}
   else if(b.dataset.use){S.skin=b.dataset.use;save();sfx.click()}
   else if(b.dataset.lm){const k=b.dataset.lm,v=LM[k];if(!v||!v.c||S.coins<v.c||S.svc.some(x=>x.type===k))return;accrue();S.coins-=v.c;S.svc.push({type:k,at:Date.now()});placeAll(S);save();sfx.buy();toast(v.n+' built in your city')}
+  else if(b.dataset.pk){const k=b.dataset.pk,v=PK[k];if(!v||S.coins<v.c||cityLv()<v.lv||(v.big&&S.svc.some(x=>x.type===k)))return;accrue();S.coins-=v.c;S.svc.push({type:k,at:Date.now()});placeAll(S);save();sfx.buy();toast(v.n+' built in your city');checkAch();const y=$('shopList').scrollTop;renderShop();$('shopList').scrollTop=y;refreshHome()}
   else if(b.dataset.land){const k=b.dataset.land,v=LAND[k];if(!v||S.coins<v.c||S.land.some(L=>L.type===k))return;accrue();S.coins-=v.c;addLand(S,k);save();sfx.buy();toast(v.n+' added at the edge of your city');checkAch();renderShop();refreshHome()}
   else if(b.dataset.svc){const k=b.dataset.svc,v=SVC[k];if(S.coins<v.c)return;accrue();S.coins-=v.c;S.svc.push({type:k,at:Date.now()});placeAll(S);save();sfx.buy();toast(v.n+' built in your city')}
   renderShop();
@@ -1442,7 +1559,7 @@ function showInfo(o){
     const bb=nbBonus(SRC(),o);
     const lv=towerLv(o),xp=towerXP(o);$('iName').textContent+=' · Lv '+lv;
     $('iMeta').textContent='Level '+lv+(lv>1?' ('+LVN[lv]+', +'+(lv-1)*5+'% income)':'')+(lv<5?' · '+(LVX[lv]-xp)+' XP to '+LVN[lv+1].toLowerCase()+'. Towers gain XP from floors, perfect drops and age':' · max level')+'. '+o.h+(o.h===1?' floor':' floors')+' · '+DIST[o.ds].n+' · '+o.pf+' perfect drops'+(o.daily?' · daily skyline':'')+(bb.why.length?' · Neighbours: '+bb.why.join(', '):' · No neighbour bonus yet')}
-  else{const D=SVC[o.type]||LM[o.type];$('iName').textContent=D.n;zoneRow($('iZone'),null);const E=econ(SRC());$('iMeta').textContent=D.d+(SVC[o.type]?' City coverage '+Math.round(E[SVC[o.type].k]*100)+'%.':'')}
+  else{const D=SVC[o.type]||LM[o.type]||PK[o.type];$('iName').textContent=D.n;zoneRow($('iZone'),null);const E=econ(SRC());$('iMeta').textContent=D.d+(SVC[o.type]?' City coverage '+Math.round(E[SVC[o.type].k]*100)+'%.':'')}
   $('info').classList.add('on');
 }
 function tapCity(sx,sy){
