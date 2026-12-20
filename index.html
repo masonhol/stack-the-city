@@ -56,6 +56,10 @@ button small{display:block;font-size:13px;font-weight:500;opacity:.75;margin-top
 .card button{box-shadow:0 4px 0 #d7c4a6;background:#fff}
 .card button.pri{background:var(--sun);box-shadow:0 4px 0 var(--sunD)}
 #over{justify-content:center}
+#rev{display:none;position:absolute;top:calc(env(safe-area-inset-top) + 210px);left:0;right:0;margin:0 auto;width:calc(100% - 36px);animation:pop .25s}
+#rev.on{display:block}
+.rp{margin:6px 0 16px;font-size:16px}
+#hud:has(#rev.on) #hint{display:none}
 #city .top h2{margin:0;font-size:26px;text-shadow:0 2px 8px rgba(0,0,0,.5)}
 #city .stats{margin:4px 0 0;text-align:left}
 #info{position:absolute;left:0;right:0;margin:0 auto;bottom:calc(env(safe-area-inset-bottom) + 22px);width:calc(100% - 36px);display:none;text-align:left;padding:16px 18px}
@@ -92,6 +96,14 @@ claude-share{pointer-events:auto}
     <span class="tag" id="mode">Free build</span>
   </div>
   <div id="hint">Tap anywhere to drop</div>
+  <div class="card" id="rev">
+    <h2>Floor fell!</h2>
+    <p class="rp">Your tower is at <b id="rFloors">0</b> floors. You can rebuild the fallen floor once per tower.</p>
+    <div class="stack">
+      <button class="pri" id="rYes">Rebuild floor<small>Free in this prototype</small></button>
+      <button id="rNo">Finish tower</button>
+    </div>
+  </div>
 </section>
 
 <section class="scr" id="over">
@@ -257,7 +269,7 @@ function newRun(daily){
   G.pi=Math.floor(r()*PAL.length);
   G.pat=Array.from({length:300},()=>({s:.85+r()*.45,l:r()<.5}));
   G.floors=[{x:-BW/2,w:BW}];G.debris=[];G.parts=[];G.texts=[];G.cam=0;G.combo=0;G.perf=0;G.maxC=0;
-  G.fall=null;G.flash=0;G.land=0;G.shake=0;G.overT=-1;G.saved=null;
+  G.fall=null;G.flash=0;G.land=0;G.shake=0;G.overT=-1;G.saved=null;G.revived=false;G.paused=false;$('rev').classList.remove('on');
   spawn();
   $('mode').textContent=daily?'Daily · '+new Date().toLocaleDateString(undefined,{month:'short',day:'numeric'}):'Free build';
   $('sc').textContent='0';$('combo').classList.remove('on');$('hint').style.display='';
@@ -271,7 +283,7 @@ function movX(){const m=G.mov,s=Math.sin(m.ph),tri=2/Math.PI*Math.asin(s);return
 const topY=()=>G.floors.length*FH;
 const hangY=()=>topY()+FH*3.2;
 function drop(){
-  if(!G.mov||G.fall||G.overT>=0)return;
+  if(!G.mov||G.fall||G.overT>=0||G.paused)return;
   G.fall={x:movX(),w:G.mov.w,y:hangY(),vy:0};G.mov=null;
   $('hint').style.display='none';
 }
@@ -302,6 +314,21 @@ function resolve(){
   $('sc').textContent=G.floors.length-1;
   spawn();
 }
+function offerRebuild(){
+  G.paused=true;
+  $('rFloors').textContent=G.floors.length-1;
+  $('rev').classList.add('on');$('combo').classList.remove('on');
+  tone(660,.12,'triangle',.12);tone(880,.15,'triangle',.1,0,.1);
+}
+function rebuild(){
+  if(!G.paused)return;
+  $('rev').classList.remove('on');
+  G.revived=true;G.paused=false;G.overT=-1;G.combo=0;G.shake=0;
+  spawn();
+  G.texts.push({t:'Rebuilt!',x:0,y:topY()+FH*1.6,life:1});
+  [392,523,659,784].forEach((f,i)=>tone(f,.16,'triangle',.14,0,i*.06));buzz(20);
+}
+function declineRebuild(){if(!G.paused)return;$('rev').classList.remove('on');G.paused=false;finishRun()}
 function finishRun(){
   const n=G.floors.length-1;S.runs++;
   const isDaily=G.mode==='daily';
@@ -342,7 +369,7 @@ function update(dt){
   const camT=Math.max(0,(G.floors.length)*FH-H*.25);
   G.cam+=(camT-G.cam)*Math.min(1,dt*5);
   G.flash=Math.max(0,G.flash-dt*3);G.land=Math.max(0,G.land-dt*6);G.shake=Math.max(0,G.shake-dt*30);
-  if(G.overT>=0&&mode==='play'){G.overT+=dt;if(G.overT>1.1)finishRun()}
+  if(G.overT>=0&&mode==='play'&&!G.paused){G.overT+=dt;if(G.overT>1.1){if(!G.revived)offerRebuild();else finishRun()}}
 }
 const sy=wy=>GY-wy+G.cam;
 function drawPlay(){
@@ -442,7 +469,7 @@ function goCity(){mode='city';sel=-1;$('info').classList.remove('on');refreshHom
 const tap=(id,fn)=>$(id).addEventListener('click',e=>{e.stopPropagation();ac();sfx.click();fn()});
 tap('bPlay',()=>newRun(false));tap('bDaily',()=>newRun(true));tap('bCity',goCity);
 tap('oAgain',()=>newRun(G.mode==='daily'));tap('oCity',goCity);tap('oHome',goHome);tap('cBack',goHome);
-tap('bQuit',goHome);
+tap('bQuit',goHome);tap('rYes',rebuild);tap('rNo',declineRebuild);
 tap('snd',()=>{S.snd=!S.snd;save();refreshHome()});
 tap('oCopy',async()=>{try{await navigator.clipboard.writeText(G.lastShare);toast('Copied. Paste it to a friend.')}catch(e){toast(G.lastShare)}});
 let tt=0;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2600)}
