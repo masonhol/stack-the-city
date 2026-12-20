@@ -25,7 +25,20 @@ h1 span{display:block;color:var(--sun)}
 .sub{margin:0;max-width:300px;text-align:center;font-size:16px;opacity:.92;text-shadow:0 2px 8px rgba(0,0,0,.4)}
 .grow{flex:1}
 .stack{display:flex;flex-direction:column;gap:12px;width:100%;max-width:360px}
-button{font:inherit;cursor:pointer;border:0;border-radius:18px;min-height:52px;padding:12px 18px;font-size:19px;font-weight:600;color:var(--ink);background:var(--cream);box-shadow:0 5px 0 #c9b79c;transition:transform .06s}
+button{font:inherit;cursor:pointer;border:0;border-radius:18px;min-height:52px;padding:12px 18px;font-size:19px;font-weight:600;color:var(--ink);background:var(--cream);box-shadow:0 5px 0 #c9b79c;transition:transform .08s ease-out,box-shadow .08s ease-out,filter .15s}
+button:active{filter:brightness(.96)}
+button svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;vertical-align:-4px;margin-right:6px;flex:none}
+.icon svg{width:18px;height:18px;vertical-align:-4px}
+#bQuit svg{margin:0}
+.row button.tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:8px 4px 7px;font-size:16px}.row button.tile svg{width:24px;height:24px;margin:0}
+.panel>[hidden]{display:none!important}
+.tabs{position:sticky;top:0;z-index:3;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:6px;margin:0 0 2px;background:rgba(20,12,40,.78);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-radius:16px;flex-shrink:0}.tabs::-webkit-scrollbar{display:none}
+.tabs button{flex:none;min-height:38px;padding:6px 14px;font-size:15px;border-radius:12px;box-shadow:none;background:transparent;color:#fff;white-space:nowrap}.tabs button.on{background:var(--sun);color:var(--ink)}
+.item .th{width:56px;height:56px;border-radius:14px;flex:none;background:radial-gradient(circle at 50% 40%,#eaf6ff,#cfe4f3);object-fit:contain}
+.cv.pop{display:inline-block;animation:cpop .35s}@keyframes cpop{40%{transform:scale(1.25);color:#ffe08a}}
+.item{box-shadow:0 4px 14px rgba(0,0,0,.18)}
+#toast{transform:translate(-50%,12px)!important;transition:opacity .2s,transform .25s cubic-bezier(.3,1.4,.5,1)!important}#toast.on{transform:translate(-50%,0)!important}
+.card{box-shadow:0 18px 50px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.8)}
 button:active{transform:translateY(4px);box-shadow:0 1px 0 #c9b79c}
 button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 button:disabled{opacity:.5}
@@ -559,6 +572,10 @@ function drawSky(cam,px,gy,ds){
   const sa=ds==='city'?CITYD.dark:ds==='snow'||ds==='beach'?night:.25+night;
   if(sa>0)for(const s of STARS){cx.globalAlpha=sa*(.6+.4*Math.sin(T*1.5+s.p));cx.fillStyle='#fff';cx.fillRect(s.x*W,s.y*H,s.r,s.r)}
   cx.globalAlpha=1;
+  if(ds==='city'){const d=new Date(),h=SKYOV>=0?SKYOV:d.getHours()+d.getMinutes()/60,dim=CITYD.wx==='rain'?.3:CITYD.wx==='cloudy'?.7:1;cx.globalAlpha=dim;
+    if(h>=5.6&&h<=19.4){const u=(h-5.6)/13.8,sx=W*(.12+.76*u),syy=gy*(.78-.6*Math.sin(u*Math.PI)),warm=u<.14||u>.86;const gr=cx.createRadialGradient(sx,syy,0,sx,syy,110);gr.addColorStop(0,warm?'rgba(255,190,120,.6)':'rgba(255,246,200,.6)');gr.addColorStop(1,'rgba(255,240,190,0)');cx.fillStyle=gr;cx.fillRect(sx-110,syy-110,220,220);cx.fillStyle=warm?'#ffb070':'#fff6cf';cx.beginPath();cx.arc(sx,syy,20,0,7);cx.fill()}
+    else{const u=((h-19.4+24)%24)/10.2,mx=W*(.15+.7*u),my=gy*(.72-.5*Math.sin(u*Math.PI));const gr=cx.createRadialGradient(mx,my,0,mx,my,80);gr.addColorStop(0,'rgba(220,225,255,.35)');gr.addColorStop(1,'rgba(220,225,255,0)');cx.fillStyle=gr;cx.fillRect(mx-80,my-80,160,160);cx.fillStyle='#f4f1e0';cx.beginPath();cx.arc(mx,my,15,0,7);cx.fill();cx.fillStyle='rgba(200,196,175,.6)';cx.beginPath();cx.arc(mx-4,my-3,3,0,7);cx.arc(mx+5,my+4,2.2,0,7);cx.arc(mx+2,my-6,1.6,0,7);cx.fill()}
+    cx.globalAlpha=1}
   if(ds==='beach'){cx.fillStyle='rgba(255,236,170,.9)';cx.beginPath();cx.arc(W*.78,gy-110+cam*.2,34,0,7);cx.fill()}
   cx.fillStyle=D.cl;
   for(const c of CLOUDS){const x=((c.x*(W+260)+T*c.v)%(W+260))-130,y=c.y*H+cam*.15;
@@ -659,6 +676,45 @@ function drawZLobby(x,y,w,h,p,t){
   cx.fillStyle='#6b6059';cx.fillRect(x,y,w,h);cx.fillStyle='#4b423e';cx.fillRect(x+w*.15,y+h*.25,w*.5,h*.75);
   for(let i=0;i<6;i++){cx.fillStyle=i%2?'#22183f':'#ffc145';cx.fillRect(x+w*.15+i*w*.5/6,y+h*.25,w*.5/6,Math.max(1.5,h*.15))}
 }
+/* ---------- UI helpers: icons, tabs, thumbnails ---------- */
+const IC={gear:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><circle cx="12" cy="12" r="7"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg>',
+ city:'<svg viewBox="0 0 24 24"><path d="M3 21h18M5 21V10l5-3v14M10 21V4l6 3v14M16 21v-9l3 2v7M7.5 12v.01M7.5 15v.01M13 9v.01M13 12v.01M13 15v.01"/></svg>',
+ shop:'<svg viewBox="0 0 24 24"><path d="M5 8h14l-1.2 12.5H6.2L5 8z"/><path d="M9 10V7a3 3 0 0 1 6 0v3"/></svg>',
+ trophy:'<svg viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 0 1-8 0V4z"/><path d="M8 6H5a3 3 0 0 0 3.5 4M16 6h3a3 3 0 0 1-3.5 4M12 13v4M8 21h8M9.5 17h5"/></svg>',
+ back:'<svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>',
+ share:'<svg viewBox="0 0 24 24"><path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 13v7h14v-7"/></svg>',
+ cam:'<svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="3"/><circle cx="12" cy="13.5" r="3.5"/><path d="M8.5 7l1.5-3h4l1.5 3"/></svg>',
+ pause:'<svg viewBox="0 0 24 24"><path d="M9 5v14M15 5v14"/></svg>'};
+function iconize(){
+  const set=(id,ic,txt,cls)=>{const b=$(id);if(!b)return;b.innerHTML=IC[ic]+(txt||'');if(cls)b.classList.add(cls)};
+  set('bSet','gear','Settings');set('bCity','city','My city','tile');set('bShop','shop','Shop','tile');set('bGoals','trophy','Goals','tile');
+  set('bShare','share','Share');set('bPhoto','cam','Photo');set('bQuit','pause','');
+  for(const b of document.querySelectorAll('[data-home]'))b.innerHTML=IC.back+'Back';
+}
+const TABS={shop:{list:'shopList',tabs:[['Parks',['Parks']],['Land',['New land']],['Landmarks',['Landmarks']],['Services',['Services']],['Upgrades',['City upgrades']],['Skins',['Building skins']]]},
+ goals:{list:'goalList',tabs:[['Today',["Today","Citizen"]],['Trophies',['Trophies']],['Milestones',['Milestones']],['Stats',['Your stats']]]}};
+const TABSEL={shop:0,goals:0};
+function tabify(key){
+  const T0=TABS[key],el=$(T0.list),sel=TABSEL[key];let cur=-1;
+  for(const c of [...el.children]){if(c.tagName==='H3'){const tx=c.textContent;const ix=T0.tabs.findIndex(t=>t[1].some(p=>tx.startsWith(p)));if(ix>=0)cur=ix}c.hidden=cur!==sel}
+  const bar=document.createElement('div');bar.className='tabs';
+  T0.tabs.forEach((t,i)=>{const b=document.createElement('button');b.textContent=t[0];if(i===sel)b.className='on';b.addEventListener('click',e=>{e.stopPropagation();sfx.click();TABSEL[key]=i;el.scrollTop=0;key==='shop'?renderShop():renderGoals()});bar.appendChild(b)});
+  el.prepend(bar);
+  const on=bar.children[sel];if(on&&on.scrollIntoView)on.scrollIntoView({block:'nearest',inline:'center'});
+}
+const THC={};
+function thumb(ty){
+  if(THC[ty])return THC[ty];
+  const big=isBig({type:ty}),sc=document.createElement('canvas');sc.width=sc.height=1260;const g=sc.getContext('2d');g.setTransform(3,0,0,3,0,0);
+  const old=cx,oO=OVL,oH=HITS,oR=ROT;cx=g;OVL=[];HITS=[];ROT=0;let top=0;const X=210,Y=330;
+  try{const hx=big?TWD*.98:TWD/2,hy=big?THD*.98:THD/2;g.fillStyle='#d8d0c8';diamond(X,Y,hx+3,hy+1.5);g.fill();g.fillStyle='#6cbf6a';diamond(X,Y,hx*.86,hy*.86);g.fill();
+    top=big?drawBig({type:ty},X,Y,0):PK[ty]?drawPark(ty,X,Y,0,3):drawIsoService({type:ty},X,Y,0,3)}catch(e){}
+  cx=old;OVL=oO;HITS=oH;ROT=oR;
+  const bot=Y+(big?THD:THD/2)+3,w=(big?TWD*2:TWD)+4,h=bot-Math.min(top,Y-20)+4,s2=Math.max(w,h);
+  const t=document.createElement('canvas');t.width=t.height=168;const tg=t.getContext('2d');tg.imageSmoothingQuality='high';tg.drawImage(sc,(X-s2/2)*3,(bot-s2)*3,s2*3,s2*3,0,0,168,168);
+  return THC[ty]=t.toDataURL();
+}
+let coinShown=null,coinRAF=0;
 /* ---------- boosts, tower levels, trophies ---------- */
 const BOOST={steady:{n:'Steady crane',d:'The first 15 floors swing 25% slower.',c:40,col:'#9fd6f5'},lucky:{n:'Lucky floors',d:'Gold, wide and slow-mo floors turn up far more often.',c:40,col:'#ffd36b'},head:{n:'Head start',d:'Start with 3 perfect floors already stacked.',c:60,col:'#7ee0a1'},rebuild:{n:'Spare floor',d:'Rebuild a fallen floor one extra time.',c:50,col:'#ff9f6b'},double:{n:'Double coins',d:'Everything this tower earns is doubled.',c:70,col:'#ffc145'}};
 const LVX=[0,40,100,200,350],LVN=['','Starter','Water tank','Roof garden','Helipad','Crown lights'];
@@ -806,6 +862,7 @@ function resolve(){
   else if(f.sp==='wide'){const c0=nx+nw/2,w2=Math.max(nw,BW*.92);nw=w2;nx=clamp(c0-w2/2,-BW/2,BW/2-w2);G.texts.push({t:'Wide floor!',x:nx+nw/2,y:y+FH*2.6,life:1.2});tone(523,.2,'triangle',.14);tone(784,.25,'triangle',.12,0,.08)}
   else if(f.sp==='slow'){G.slowN=3;G.texts.push({t:'Slow-mo x3',x:nx+nw/2,y:y+FH*2.6,life:1.2});tone(392,.4,'sine',.14,-150)}
   sfx.land();G.land=1;
+  for(let k=0;k<10;k++){const sd=k%2?1:-1;G.parts.push({x:(sd>0?nx+nw:nx)+sd*2,y:y+FH*.1,vx:sd*(30+Math.random()*70),vy:10+Math.random()*30,life:.7+Math.random()*.3,c:'#f4ecff',g:.03,s:3+Math.random()*3})}
   G.floors.push({x:nx,w:nw});
   const built=G.floors.length-1-G.k0;
   if(built>0&&built%10===0){G.bonus+=5;G.banner={t:built+' floors!',sub:'+5 coins',life:1.6};[523,659,784,1047,1319].forEach((fq,i)=>tone(fq,.18,'triangle',.12,0,i*.06))}
@@ -907,7 +964,7 @@ function update(dt){
   }
   for(const d of G.debris){d.vy+=FH*60*dt;d.y-=d.vy*dt;d.x+=d.vx*dt;d.rot+=d.vr*dt}
   G.debris=G.debris.filter(d=>d.y>G.cam-FH*30);
-  for(const p of G.parts){p.vy-=900*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.life-=dt*1.4}
+  for(const p of G.parts){p.vy-=900*dt*(p.g==null?1:p.g);p.x+=p.vx*dt;p.y+=p.vy*dt;p.life-=dt*1.4}
   G.parts=G.parts.filter(p=>p.life>0);
   for(const t of G.texts){t.y+=40*dt;t.life-=dt*.9}
   G.texts=G.texts.filter(t=>t.life>0);
@@ -955,12 +1012,14 @@ function drawPlay(){
     cx.strokeStyle=cable;cx.lineWidth=2;cx.beginPath();
     cx.moveTo(jx,jy+22);cx.lineTo(jx,by-14);cx.moveTo(jx,by-14);cx.lineTo(bx+6,by);cx.moveTo(jx,by-14);cx.lineTo(bx+bw-6,by);cx.stroke();
     cx.fillStyle=jc;cx.beginPath();cx.arc(jx,by-14,4,0,7);cx.fill();
+    {const t=G.floors[G.floors.length-1],l=Math.max(bx,W/2+t.x),r=Math.min(bx+bw,W/2+t.x+t.w),ty=sy(topY());if(r>l){cx.fillStyle='rgba(10,6,30,.22)';cx.fillRect(l,ty,r-l,FH*.22)}}
     drawFloor(bx,by,bw,FH,p,G.floors.length,sk,ds);
+    {const gr=cx.createLinearGradient(0,by,0,by+FH*.5);gr.addColorStop(0,'rgba(255,255,255,.2)');gr.addColorStop(1,'rgba(255,255,255,0)');cx.fillStyle=gr;cx.fillRect(bx,by,bw,FH*.5)}
     if(G.mov.sp)spMark(bx,by,bw,G.mov.sp);
     if(G.combo>=5){for(let i=0;i<2;i++)G.parts.push({x:bx-W/2+Math.random()*bw,y:GY-by+G.cam-FH+Math.random()*FH*.3,vx:(Math.random()-.5)*40,vy:-60-Math.random()*60,life:.6,c:Math.random()<.5?'#ffc145':'#ff7b6b'})}
   }else if(G.overT<0&&by!==null){cx.strokeStyle=cable;cx.lineWidth=2;cx.beginPath();cx.moveTo(jx,jy+22);cx.lineTo(jx,Math.max(jy+30,by-14));cx.stroke()}
   if(ds==='snow')drawSnow();
-  for(const q of G.parts){cx.globalAlpha=Math.max(0,q.life);cx.fillStyle=q.c;cx.fillRect(W/2+q.x-2,sy(q.y)-2,4,4)}
+  for(const q of G.parts){cx.globalAlpha=Math.max(0,q.life)*(q.s?.55:1);cx.fillStyle=q.c;if(q.s){const r=q.s*(1.6-q.life);cx.beginPath();cx.arc(W/2+q.x,sy(q.y),r,0,7);cx.fill()}else cx.fillRect(W/2+q.x-2,sy(q.y)-2,4,4)}
   cx.globalAlpha=1;
   cx.textAlign='center';cx.font='700 '+Math.round(FH*.8)+'px Fredoka, sans-serif';
   for(const t of G.texts){cx.globalAlpha=Math.max(0,Math.min(1,t.life*1.5));cx.fillStyle='#fff';cx.strokeStyle='rgba(60,20,70,.6)';cx.lineWidth=4;
@@ -1140,6 +1199,7 @@ function drawIsoTower(t,X,Y,dk,i,up){
     top=Yj-z1;tx=Xj;ty=Yj-z1;thx=a;thy=a/2;
   }
   cx.fillStyle=night?Wl:glass;cx.fill(lit);cx.fillStyle=glass;cx.fill(dkp);
+  cx.strokeStyle=night?'rgba(255,255,255,.12)':'rgba(255,255,255,.4)';cx.lineWidth=.8;cx.beginPath();cx.moveTo(tx-thx,ty);cx.lineTo(tx,ty-thy);cx.lineTo(tx+thx,ty);cx.stroke();
   if(t.ds==='neon'){cx.strokeStyle='#21f0ff';cx.lineWidth=.8;diamond(tx,ty,thx,thy);cx.stroke()}
   // roof features
   if(z==='ind'){cx.fillStyle=tn('#6b6059',.1,dk);for(let k=0;k<3;k++){const u=(k+.5)/3-.5;cx.beginPath();cx.moveTo(tx+u*thx*1.6-thx*.25,ty+u*thy*1.6+thy*.1);cx.lineTo(tx+u*thx*1.6,ty+u*thy*1.6-4);cx.lineTo(tx+u*thx*1.6+thx*.25,ty+u*thy*1.6+thy*.1);cx.fill()}
@@ -1246,6 +1306,15 @@ function buildCache(src,z){
     const o=occ.get(x+','+y);
     {const gs=la==='island'?.3:.42;cx.fillStyle=o&&o.z?tn(ZONE[o.z].c,.35,dk):grass;diamond(X,Y,TWD*gs,THD*gs);cx.fill()}
   }
+  // crosswalks
+  for(let y=2;y<n;y+=3)for(let x=2;x<n;x+=3){const [X,Y]=tileC(M,x,y);cx.strokeStyle=dk>.5?'rgba(220,220,240,.22)':'rgba(255,255,255,.5)';cx.lineWidth=1.1;
+    const P=[[X,Y-THD/2],[X+TWD/2,Y],[X,Y+THD/2],[X-TWD/2,Y]];cx.beginPath();for(let e=0;e<4;e++){const a=P[e],b=P[(e+1)%4];for(let k=0;k<3;k++){const t=.32+k*.18,ex=a[0]+(b[0]-a[0])*t,ey=a[1]+(b[1]-a[1])*t;cx.moveTo(ex+(X-ex)*.06,ey+(Y-ey)*.06);cx.lineTo(ex+(X-ex)*.24,ey+(Y-ey)*.24)}}cx.stroke()}
+  // soft shadows
+  {const sa=.2*(1-Math.min(1,dk*1.3));for(const o of lotsOf(src)){if(!Number.isInteger(o.gx))continue;const big=isBig(o);let [X,Y]=tileC(M,o.gx,o.gy);if(big){const [X2,Y2]=tileC(M,o.gx+1,o.gy+1);X=(X+X2)/2;Y=(Y+Y2)/2}
+    const la=src.land&&src.land.length?landAt(src,o.gx,o.gy):null;if(la==='hill')continue;
+    const hgt=o.f?o.h*FH1+FH1*1.6:big?(PK[o.type]?4:30):o.type==='needle'?140:PK[o.type]||o.type==='park'?6:18,A=o.f?TWD*.36:big?TWD*.8:TWD*.3;
+    cx.fillStyle='rgba(15,10,40,'+(.16+.1*dk)+')';cx.beginPath();cx.ellipse(X,Y+1,A*1.05,A*.55,0,0,7);cx.fill();
+    if(sa>.01&&hgt>8){const dx=hgt*.55,dy=hgt*.2;cx.fillStyle='rgba(15,10,40,'+sa+')';cx.beginPath();cx.moveTo(X-A,Y);cx.lineTo(X,Y-A/2);cx.lineTo(X+dx,Y-A/2+dy);cx.lineTo(X+A+dx,Y+dy);cx.lineTo(X+dx,Y+A/2+dy);cx.lineTo(X,Y+A/2);cx.closePath();cx.fill()}}}
   // objects back to front
   const objs=[];
   for(let y=0;y<n;y++)for(let x=0;x<n;x++){
@@ -1367,7 +1436,12 @@ function drawWeather(){
 
 /* ---------- menus ---------- */
 function show(id){for(const s of document.querySelectorAll('.scr'))s.classList.toggle('on',s.id===id)}
-function coinsUI(){for(const e of document.querySelectorAll('.cv'))e.textContent=fmt(S.coins)}
+function coinsUI(){
+  const to=Math.floor(S.coins),from=coinShown==null?to:coinShown;cancelAnimationFrame(coinRAF);
+  const els=document.querySelectorAll('.cv');
+  if(to>from)for(const e of els){e.classList.remove('pop');void e.offsetWidth;e.classList.add('pop')}
+  if(from===to||Math.abs(to-from)<2){coinShown=to;for(const e of els)e.textContent=fmt(to);return}
+  const t0=performance.now();const st=()=>{const k=Math.min(1,(performance.now()-t0)/500),v=Math.round(from+(to-from)*(1-(1-k)**3));coinShown=v;for(const e of els)e.textContent=fmt(v);if(k<1)coinRAF=requestAnimationFrame(st)};st()}
 function refreshHome(){
   accrue();maybeReq();save();if(mode==='home'||mode==='city')setTimeout(checkAch,500);
   const s=stats(),r=rate();
@@ -1417,15 +1491,16 @@ function renderShop(){
     return '<div class="item"><div class="sw" style="'+sw+'"></div><div class="tx"><b>'+s.n+'</b><span>'+s.d+'</span></div>'+act+'</div>'}).join('');
   const E=econ();
   const sv=Object.keys(SVC).map(k=>{const v=SVC[k],n=S.svc.filter(x=>x.type===k).length,c=Math.round(E[v.k]*100);
-    return '<div class="item"><div class="sw" style="background:'+v.col+'"></div><div class="tx"><b>'+v.n+(n?' · you have '+n:'')+'</b><span>'+v.d+' Coverage now '+c+'%.</span></div><button data-svc="'+k+'"'+(S.coins<v.c?' disabled':'')+'>'+v.c+'</button></div>'}).join('');
+    return '<div class="item"><img class="th" alt="" src="'+thumb(k)+'"><div class="tx"><b>'+v.n+(n?' · you have '+n:'')+'</b><span>'+v.d+' Coverage now '+c+'%.</span></div><button data-svc="'+k+'"'+(S.coins<v.c?' disabled':'')+'>'+v.c+'</button></div>'}).join('');
   const lm=Object.keys(LM).filter(k=>LM[k].c).map(k=>{const v=LM[k],own=S.svc.some(x=>x.type===k);
-    return '<div class="item'+(own?' done':'')+'"><div class="sw" style="background:'+(k==='airport'?'#5a7a9c':'#c98a5a')+'"></div><div class="tx"><b>'+v.n+'</b><span>'+v.d+'</span></div>'+(own?'<span class="ok">Built</span>':'<button data-lm="'+k+'"'+(S.coins<v.c?' disabled':'')+'>'+v.c+'</button>')+'</div>'}).join('');
+    return '<div class="item'+(own?' done':'')+'"><img class="th" alt="" src="'+thumb(k)+'"><div class="tx"><b>'+v.n+'</b><span>'+v.d+'</span></div>'+(own?'<span class="ok">Built</span>':'<button data-lm="'+k+'"'+(S.coins<v.c?' disabled':'')+'>'+v.c+'</button>')+'</div>'}).join('');
   const ld=Object.keys(LAND).map(k=>{const v=LAND[k],own=S.land.some(L=>L.type===k);
     return '<div class="item'+(own?' done':'')+'"><div class="sw" style="background:'+v.col+'"></div><div class="tx"><b>'+v.n+'</b><span>'+v.d+'</span></div>'+(own?'<span class="ok">Owned</span>':'<button data-land="'+k+'"'+(S.coins<v.c?' disabled':'')+'>'+v.c+'</button>')+'</div>'}).join('');
   const CL=cityLv();
   const pk=Object.keys(PK).map(k=>{const v=PK[k],n=S.svc.filter(x=>x.type===k).length,lock=CL<v.lv,own=v.big&&n>0;
-    return '<div class="item'+(own?' done':'')+'"'+(lock?' style="opacity:.75"':'')+'><div class="sw" style="background:'+v.col+'"></div><div class="tx"><b>'+v.n+(n&&!v.big?' · you have '+n:'')+'</b><span>'+(lock?'Unlocks at city level '+v.lv+'. ':'')+v.d+'</span></div>'+(lock?'<span class="lockt">City Lv '+v.lv+'</span>':own?'<span class="ok">Built</span>':'<button data-pk="'+k+'"'+(S.coins<v.c?' disabled':'')+'>'+v.c+'</button>')+'</div>'}).join('');
+    return '<div class="item'+(own?' done':'')+'"'+(lock?' style="opacity:.75"':'')+'><img class="th" alt="" src="'+thumb(k)+'"'+(lock?' style="filter:grayscale(.85)"':'')+'><div class="tx"><b>'+v.n+(n&&!v.big?' · you have '+n:'')+'</b><span>'+(lock?'Unlocks at city level '+v.lv+'. ':'')+v.d+'</span></div>'+(lock?'<span class="lockt">City Lv '+v.lv+'</span>':own?'<span class="ok">Built</span>':'<button data-pk="'+k+'"'+(S.coins<v.c?' disabled':'')+'>'+v.c+'</button>')+'</div>'}).join('');
   $('shopList').innerHTML='<h3>Parks · city level '+CL+'</h3><p class="hint">Every park makes nearby homes happier and counts towards park coverage. Level up your city by building, stacking, finishing goals and requests to unlock more.</p>'+pk+'<h3>New land</h3><p class="hint">Each one adds a new block at the edge of your city with its own look and bonus.</p>'+ld+'<h3>Landmarks</h3><p class="hint">Big landmarks fill a whole city block and boost all income.</p>'+lm+'<h3>Services</h3><p class="hint">Parks, schools and hospitals make residents happier. Happy cities grow: at 80% happiness you get 10% more residents. Happiness is '+Math.round(E.happy*100)+'% right now.</p>'+sv+'<h3>City upgrades</h3><p class="hint">Upgrades appear in your city and boost your income. Your city saves up to '+CAP_H+' hours of coins, so check in often. Income comes from commercial, office and industrial buildings, which need residents to staff them. Neighbours matter: shops love homes, offices love shops and parks, industry likes industry, and homes dislike industry.</p>'+up+'<h3>Building skins</h3><p class="hint">Your chosen skin is used for every new tower.</p>'+sk;
+  tabify('shop');
   coinsUI();
 }
 function renderGoals(){
@@ -1438,7 +1513,8 @@ function renderGoals(){
   S.seenG=dayKey();save();
   const st=S.st,mm=Math.floor(st.time/60);
   const sg='<h3>Your stats</h3><div class="stgrid">'+[[S.best,'tallest tower'],[S.bestCombo,'best combo'],[st.towers,'towers built'],[st.floors,'floors stacked'],[st.perf,'perfect drops'],[st.runs,'runs played'],[(S.streak.n||0),'day streak'],[mm<60?mm+'m':Math.floor(mm/60)+'h '+(mm%60)+'m','time building']].map(([v,l])=>'<div><b>'+(typeof v==='number'?fmt(v):v)+'</b><span>'+l+'</span></div>').join('')+'</div>';
-  $('goalList').innerHTML='<h3>Today\'s missions</h3><p class="hint">New missions every day. Rewards are paid when you finish a tower.</p>'+(()=>{const rq=(S.req||[]).filter(r=>REQ[r.t]&&reqTower(r));return '<h3>Citizen requests</h3><p class="hint">Buildings ask for things now and then. Look for speech bubbles in My city, then tap the building to claim.</p>'+(rq.length?rq.map(r=>{const ok=reqOk(r),t=reqTower(r);return '<div class="item'+(ok?' done':'')+'"><div class="sw" style="background:#fff;display:grid;place-items:center;font-size:20px">'+REQ[r.t].ic+'</div><div class="tx"><b>'+towerName(t)+'</b><span>'+REQ[r.t].l+' · '+(ok?'Ready to claim in My city':'Reward '+r.r+' coins')+'</span></div></div>'}).join(''):'<p class="hint">No requests right now. New ones arrive every 10 minutes or so.</p>')})()+'<h3>Trophies · '+ACH.filter(a=>S.ach&&S.ach[a.id]).length+' of '+ACH.length+'</h3><p class="hint">Each trophy pays 25 coins.</p><div class="trophies">'+ACH.map(a=>{const ok=S.ach&&S.ach[a.id];return '<div class="tro'+(ok?' on':'')+'"><i>'+(ok?'★':'☆')+'</i><b>'+a.n+'</b><span>'+a.d+'</span></div>'}).join('')+'</div><h3>Milestones</h3>'+ml+sg;
+  $('goalList').innerHTML='<h3>Today\'s missions</h3><p class="hint">New missions every day. Rewards are paid when you finish a tower.</p>'+mi+(()=>{const rq=(S.req||[]).filter(r=>REQ[r.t]&&reqTower(r));return '<h3>Citizen requests</h3><p class="hint">Buildings ask for things now and then. Look for speech bubbles in My city, then tap the building to claim.</p>'+(rq.length?rq.map(r=>{const ok=reqOk(r),t=reqTower(r);return '<div class="item'+(ok?' done':'')+'"><div class="sw" style="background:#fff;display:grid;place-items:center;font-size:20px">'+REQ[r.t].ic+'</div><div class="tx"><b>'+towerName(t)+'</b><span>'+REQ[r.t].l+' · '+(ok?'Ready to claim in My city':'Reward '+r.r+' coins')+'</span></div></div>'}).join(''):'<p class="hint">No requests right now. New ones arrive every 10 minutes or so.</p>')})()+'<h3>Trophies · '+ACH.filter(a=>S.ach&&S.ach[a.id]).length+' of '+ACH.length+'</h3><p class="hint">Each trophy pays 25 coins.</p><div class="trophies">'+ACH.map(a=>{const ok=S.ach&&S.ach[a.id];return '<div class="tro'+(ok?' on':'')+'"><i>'+(ok?'★':'☆')+'</i><b>'+a.n+'</b><span>'+a.d+'</span></div>'}).join('')+'</div><h3>Milestones</h3>'+ml+sg;
+  tabify("goals");
 }
 
 function zoneRow(el,t){
@@ -1645,7 +1721,7 @@ function frame(now){
   }
   requestAnimationFrame(frame);
 }
-updateCitySky();
+iconize();updateCitySky();
 refreshHome();
 {const m=/^#v=([A-Za-z0-9_-]+)$/.exec(location.hash);if(m){const v=decodeCity(m[1]);if(v){VISIT=v;goCity()}}}
 requestAnimationFrame(frame);
