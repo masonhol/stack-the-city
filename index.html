@@ -136,7 +136,18 @@ button small{display:block;font-size:13px;font-weight:500;opacity:.8;margin-top:
 .ctop{display:flex;align-items:center;gap:8px;width:100%;max-width:560px}.ctop .coin{flex:none}
 .ctitle{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px}.ctitle h2{font-size:20px;margin:0;text-shadow:0 2px 8px rgba(0,0,0,.5)}
 .cpill{white-space:nowrap;min-height:30px;padding:4px 12px;font-size:13px;font-weight:600;border-radius:999px;background:rgba(20,12,40,.6);color:#fff;box-shadow:none;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}.cpill::after{content:' ▾';opacity:.7}.cpill.open::after{content:' ▴'}
-#city .needs{max-width:560px;justify-content:center;background:rgba(20,12,40,.55);border-radius:16px;padding:8px;margin-top:8px;pointer-events:auto}#city .needs[hidden]{display:none}
+.nbar{position:absolute;left:8px;top:calc(env(safe-area-inset-top) + 96px);width:136px;background:rgba(20,12,40,.72);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-radius:16px;padding:6px;box-shadow:0 8px 22px rgba(0,0,0,.3);pointer-events:auto;text-align:left;z-index:3;transition:width .2s}
+.nhead{display:flex;width:100%;justify-content:space-between;align-items:center;min-height:30px;padding:2px 8px;background:transparent;box-shadow:none;color:#fff;font-size:14px}
+.nbar.min{width:auto}.nbar.min #nList{display:none}.nbar.min .nhead{gap:8px}
+#nList{display:flex;flex-direction:column;gap:3px;margin-top:2px}
+.nrow{display:block;width:100%;padding:5px 8px;border-radius:10px;background:rgba(255,255,255,.06);box-shadow:none;color:#fff;text-align:left;min-height:0}
+.nrow:active{transform:scale(.97)}
+.nrow .nt{display:flex;justify-content:space-between;align-items:center;font-size:12.5px;font-weight:600;gap:4px}
+.nrow .nt i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;flex:none}
+.nrow .nt em{font-style:normal;font-size:10.5px;font-weight:700;padding:1px 6px;border-radius:99px;color:var(--ink)}
+.nrow .nb{height:5px;border-radius:9px;background:rgba(255,255,255,.14);margin-top:4px;overflow:hidden}.nrow .nb u{display:block;height:100%;border-radius:9px}
+.nmsg{font-size:11.5px;opacity:.8;padding:2px 6px 4px;line-height:1.3}
+.nbar[hidden]{display:none}#city:has(#evBar:not([hidden])) .nbar,#city:has(#modeBar:not([hidden])) .nbar{top:calc(env(safe-area-inset-top) + 136px)}#city:has(#evBar:not([hidden])):has(#modeBar:not([hidden])) .nbar{top:calc(env(safe-area-inset-top) + 180px)}
 #evBar{margin-top:8px;background:linear-gradient(90deg,#ff7b6b,#ffc145);color:var(--ink);font-weight:600;font-size:14px;padding:6px 14px;border-radius:999px;box-shadow:0 4px 14px rgba(0,0,0,.25)}#evBar[hidden]{display:none}
 #modeBar{margin-top:8px;display:flex;align-items:center;gap:10px;background:var(--ink);color:#fff;border-radius:16px;padding:6px 6px 6px 14px;font-size:14px;max-width:360px;pointer-events:auto;box-shadow:0 6px 20px rgba(0,0,0,.35)}#modeBar[hidden]{display:none}#modeBar span{flex:1}#modeBar button{min-height:38px;padding:4px 14px;font-size:15px;border-radius:12px;background:var(--sun);box-shadow:none}
 .ctool{position:absolute;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 12px);margin:0 auto;max-width:520px;display:flex;gap:4px;background:rgba(20,12,40,.78);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-radius:22px;padding:6px;box-shadow:0 10px 30px rgba(0,0,0,.35);pointer-events:auto}
@@ -294,7 +305,7 @@ body.photo #photoBar{display:flex}body.photo #city{display:none!important}
     <div class="ctitle"><h2 id="cityT">Your city</h2><button id="cStatsBtn" class="cpill"><span id="cstats"></span></button></div>
     <span class="coin"><i></i><span class="cv">0</span></span>
   </div>
-  <div class="needs" id="needs" hidden></div>
+  <aside id="needs" class="nbar"><button id="nHead" class="nhead"><b>Needs</b><span id="nArrow">‹</span></button><div id="nList"></div></aside>
   <div id="evBar" hidden></div>
   <div id="modeBar" hidden><span id="modeTx"></span><button id="modeDone">Done</button></div>
   <div id="chint">Drag to look around · Tap a building</div>
@@ -1615,12 +1626,7 @@ function refreshHome(){
   $('cityT').textContent=VISIT?"A friend's city":'Your city · Lv '+cityLv();$('bShare').hidden=$('tBuild').hidden=$('tEdit').hidden=$('tEvt').hidden=!!VISIT;
   {const eb=$('evBar');eb.hidden=VISIT||!evtOn();if(!eb.hidden)eb.textContent=EVT[S.evt.k].n+' · +'+Math.round(EVT[S.evt.k].b*100)+'% income · '+Math.max(1,Math.ceil((S.evt.until-Date.now())/60000))+' min left'}
   $('cstats').textContent=s.n?'👥 '+fmt(E.pop)+'  ·  🪙 '+fmt(E.rate)+'/h  ·  🙂 '+Math.round(E.happy*100)+'%':'No buildings yet';
-  const nd=$('needs');nd.textContent='';
-  if(s.n){const pc=v=>Math.round(v*100)+'%';
-    const list=[];if(E.f.res)list.push(['Happy',E.happy],['Shops',E.shops],['Jobs',E.work],['Parks',E.parks],['Schools',E.schools],['Health',E.health]);if(E.jobs)list.push(['Staffed',E.staff]);if(E.f.res)list.push(['Transit',E.transit]);
-    {const sp=document.createElement('span');sp.textContent=CITYD.label;sp.style.color='#fff';nd.appendChild(sp)}
-    if(!E.f.res&&!VISIT){const sp=document.createElement('span');sp.textContent='Needs homes: set a building to Homes';sp.style.color='#ff8a7a';nd.appendChild(sp)}
-    for(const [l,v] of list){const sp=document.createElement('span');sp.textContent=l+' '+pc(v);sp.style.color=v>=.99?'#7ee0a1':v>=.5?'#ffc145':'#ff8a7a';nd.appendChild(sp)}}
+  renderNeeds(E);
   coinsUI();
 }
 function scene(ds){
@@ -1676,6 +1682,22 @@ function renderGoals(){
   tabify("goals");
 }
 
+function needLv(v){return v>=.5?['High','#ff8a7a']:v>=.15?['Some','#ffc145']:v>.02?['Low','#bfe7ff']:['Met','#7ee0a1']}
+function renderNeeds(E){
+  const nl=$('nList');if(!nl)return;nl.textContent='';$('needs').hidden=!!VISIT;$('needs').classList.toggle('min',!!S.nbarMin);$('nArrow').textContent=S.nbarMin?'›':'‹';
+  const hasRes=E.f.res>0,cl=x=>Math.max(0,Math.min(1,x));
+  const rows=[['res','Homes',ZONE.res.c,!hasRes?1:E.jobs?cl((E.jobs-E.pop)/E.jobs):0],['com','Shops',ZONE.com.c,hasRes?cl(1-E.shops):0],['off','Offices',ZONE.off.c,hasRes?cl(1-E.work):0],['ind','Industry',ZONE.ind.c,hasRes?cl(1-E.work):0],
+    ['park','Parks','#4fbf6b',hasRes?cl(1-E.parks):0],['school','Schools','#ffd166',hasRes?cl(1-E.schools):0],['hospital','Hospitals','#ff6b81',hasRes?cl(1-E.health):0],['bus','Bus stops','#21c7d9',hasRes?cl(1-E.transit):0]];
+  if(!hasRes){const m=document.createElement('div');m.className='nmsg';m.textContent='Build homes first. Everything else needs residents.';nl.appendChild(m)}
+  for(const [k,n,c,v] of rows){const [lab,lc]=hasRes||k==='res'?needLv(v):['Later','#cfc7e8'],b=document.createElement('button');b.className='nrow';b.dataset.need=k;
+    b.innerHTML='<div class="nt"><span><i style="background:'+c+'"></i>'+n+'</span><em style="background:'+lc+'">'+lab+'</em></div><div class="nb"><u style="width:'+Math.round((hasRes||k==='res'?v:0)*100)+'%;background:'+lc+'"></u></div>';
+    b.addEventListener('click',e=>{e.stopPropagation();ac();sfx.click();needTap(k,lab)});nl.appendChild(b)}
+}
+function needTap(k,lab){
+  if(ZONE[k]){toast(lab==='Met'?ZONE[k].s+' are covered for now.':'Stack a new tower and set it to '+ZONE[k].s+' to meet this need.');return}
+  if(VISIT)return;closeSheets();exitModes();$('info').classList.remove('on');BTAB=k==='park'?0:1;renderBuild();$('buildSheet').classList.add('on');$('tBuild').classList.add('on');
+  if(lab==='Met')toast('This need is covered, but more never hurts.')
+}
 function zoneRow(el,t){
   el.textContent='';const zd=el.nextElementSibling;
   if(!t){if(zd)zd.textContent='';return}
@@ -1724,7 +1746,7 @@ async function shareCity(){
 /* ---------- screens & input ---------- */
 function goHome(){mode='home';moveObj=null;if(VISIT){VISIT=null;try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}refreshHome();show('home');
   if(S.tut===1){S.tut=2;save();setTimeout(()=>toast('Your city earns coins while you\'re away. Spend them in the Shop, and check Goals for missions.'),600)}}
-function goCity(){document.body.classList.remove('photo');closeSheets();exitModes();$('needs').hidden=true;$('cStatsBtn').classList.remove('open');mode='city';sel=null;moveObj=null;placing=null;$('info').classList.remove('on');refreshHome();fitCam(SRC(),CAM,.95,.62);show('city')}
+function goCity(){document.body.classList.remove('photo');closeSheets();exitModes();mode='city';sel=null;moveObj=null;placing=null;$('info').classList.remove('on');refreshHome();fitCam(SRC(),CAM,.95,.62);show('city')}
 function goPick(){mode='menu';renderPick();coinsUI();show('pick')}
 function goShop(){mode='menu';renderShop();show('shop')}
 function goChal(){mode='menu';renderChal();show('chal')}
@@ -1739,7 +1761,8 @@ let EDIT=false,PLACE=null,BTAB=0;
 function closeSheets(){for(const e of document.querySelectorAll('.sheet'))e.classList.remove('on');$('tBuild').classList.remove('on');$('tEvt').classList.remove('on')}
 function setMode(tx){const m=$('modeBar');m.hidden=!tx;if(tx)$('modeTx').textContent=tx;$('tEdit').classList.toggle('on',EDIT)}
 function exitModes(){EDIT=false;PLACE=null;moveObj=null;MOVEB=null;setMode(null)}
-tap('cStatsBtn',()=>{const n=$('needs');n.hidden=!n.hidden;$('cStatsBtn').classList.toggle('open',!n.hidden)});
+function togNeeds(){S.nbarMin=!S.nbarMin;save();renderNeeds(econ(SRC()))}
+tap('cStatsBtn',togNeeds);tap('nHead',togNeeds);
 tap('iX',()=>{sel=null;$('info').classList.remove('on')});
 for(const b of document.querySelectorAll('[data-close]'))b.addEventListener('click',e=>{e.stopPropagation();sfx.click();closeSheets()});
 tap('modeDone',()=>{exitModes();sfx.click()});
