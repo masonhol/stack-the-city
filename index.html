@@ -1711,6 +1711,12 @@ function buildCache(src,z){
   objs.sort((a,b)=>a.d-b.d||a.x-b.x);for(const o of objs)o.f();
   cx=old;CC=c;CCz=z;CCM=M;CC.dpr=dpr;
 }
+let ROTA=null,ROTSIGN=-1;const ROT_MS=420;
+function rotXf(px,py,th){const k=THD/TWD,sc=1-.06*Math.sin(Math.abs(th)/(Math.PI/2*.38)*Math.PI/2);cx.translate(px,py);cx.scale(sc,sc*k);cx.rotate(th);cx.scale(1,1/k);cx.translate(-px,-py)}
+function rotAnimBegin(ox,oy,z){if(!ROTA)return null;const k=Math.min(1,(performance.now()-ROTA.t0)/ROT_MS);if(k>=1){ROTA=null;return null}
+  const e=k<.5?4*k*k*k:1-(-2*k+2)**3/2,M=CCM,px=ox+M.OX*z,py=oy+(M.OY+M.n*THD/2)*z,full=Math.PI/2*.38*ROTA.d;
+  cx.save();cx.globalAlpha=Math.min(1,Math.max(0,(e-.2)*2.2));rotXf(px,py,-full*(1-e));return{e,px,py,full,ox,oy,z}}
+function rotAnimEnd(r){if(!r)return;cx.restore();cx.save();cx.globalAlpha=Math.max(0,Math.min(1,1-(r.e-.3)*2.2));rotXf(r.px,r.py,r.full*r.e);cx.drawImage(ROTA.img,r.ox,r.oy,ROTA.w*r.z,ROTA.h*r.z);cx.restore()}
 function drawIso(cam,cy,interactive){
   const src=SRC(),M=isoMetrics(src);
   drawSky(0,0,H*.58,'city');
@@ -1719,6 +1725,7 @@ function drawIso(cam,cy,interactive){
   const settle=!PTR.size&&!pinch;
   if(!CC||key!==CCkey||(settle&&Math.abs(CCz-cam.z)>.02)){buildCache(src,settle||!CC?cam.z:CCz);CCkey=key}
   const z=cam.z,ox=W/2-cam.x*z,oy=cy-cam.y*z;
+  const RA=interactive?rotAnimBegin(ox,oy,z):null;
   cx.drawImage(CC,ox,oy,CCM.w*z,CCM.h*z);
   cx.save();cx.translate(ox,oy);cx.scale(z,z);
   const dk=CITYD.dark,up=src.up||{};
@@ -1787,6 +1794,7 @@ function drawIso(cam,cy,interactive){
     for(const f of FW){f.x+=f.vx/60;f.y+=f.vy/60;f.vy+=30/60;f.l-=1/80;cx.globalAlpha=Math.max(0,f.l);cx.fillStyle=f.c;cx.fillRect(f.x,f.y,2.5,2.5)}
     cx.globalAlpha=1;FW=FW.filter(f=>f.l>0);
   }
+  rotAnimEnd(RA);
   drawWeather();
 }
 function fitCam(src,cam,wf,hf){const M=isoMetrics(src),tall=Math.max(10,...src.towers.map(t=>t.h))*FH1+40,top=M.OY-tall,bot=M.OY+M.n*THD+10;
@@ -2120,7 +2128,7 @@ tap('iMove',()=>{if(VISIT||!sel)return;if(moveObj){const o=moveObj;moveObj=null;
 tap('iRaise',()=>{if(VISIT||!sel||!sel.f)return;newRun(false,sel.ds,sel)});
 tap('iBuy',()=>{const t=sel;if(VISIT||!t)return;if(!t.f&&SVC[t.type]){const l=t.lv|0||1,c=svcUpCost(t);if(l>=5||S.coins<c)return;accrue();S.coins-=c;t.lv=l+1;save();sfx.buy();buzz(20);toast(SVC[t.type].n+' upgraded to level '+t.lv);checkAch();showInfo(t);refreshHome();return}if(!t.f)return;const c=floorCost(t);if(S.coins<c||t.h>=200)return;accrue();S.coins-=c;const top=t.f[t.f.length-1];t.f.push([top[0],top[1]]);t.h=t.f.length;save();sfx.buy();toast(towerName(t)+' is now '+t.h+' floors');showInfo(t);refreshHome()});
 const zoomBy=f=>{CAM.z=clamp(CAM.z*f,.35,2.2)};
-const rotBy=d=>{const M=isoMetrics(SRC());const ox=CAM.x-M.OX;ROT=(ROT+d+4)%4;S.rot=ROT;save();CAM.x=M.OX+ox;sfx.click()};
+const rotBy=d=>{if(CC&&CCM&&mode==='city'){const c2=document.createElement('canvas');c2.width=CC.width;c2.height=CC.height;c2.getContext('2d').drawImage(CC,0,0);ROTA={img:c2,w:CCM.w,h:CCM.h,t0:performance.now(),d:-d*ROTSIGN}}const M=isoMetrics(SRC());const ox=CAM.x-M.OX;ROT=(ROT+d+4)%4;S.rot=ROT;save();CAM.x=M.OX+ox;sfx.click()};
 tap('rL',()=>rotBy(1));tap('rR',()=>rotBy(-1));
 tap('zIn',()=>zoomBy(1.25));tap('zOut',()=>zoomBy(.8));
 cv.addEventListener('wheel',e=>{if(mode!=='city')return;e.preventDefault();zoomBy(e.deltaY<0?1.1:.9)},{passive:false});
