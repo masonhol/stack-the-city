@@ -1,6 +1,6 @@
 {
-  "name": "Stack the City",
-  "short_name": "Stack City",
+  "name": "City Stacker",
+  "short_name": "City Stacker",
   "description": "Stack towers floor by floor and grow a city across the islands.",
   "id": "./",
   "start_url": "./",

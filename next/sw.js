@@ -1,6 +1,6 @@
 // Offline support for the preview only. This worker lives in /next/, so it never sees the live game's pages,
 // and it only ever deletes its own caches.
-const CACHE = 'stc-next-1';
+const CACHE = 'stc-next-2';
 const FILES = ['./', 'index.html', 'fredoka.woff2', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', e => {
