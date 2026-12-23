@@ -1,7 +1,7 @@
 import Foundation
 
-/// Keeps a copy of the game's save in the app's own files, where iOS doesn't clear it and phone backups include it.
-/// The web view's localStorage is only a working copy: see bridge.js.
+/// Keeps the game's save in the app's own files, where iOS doesn't clear it and phone backups include it.
+/// bridge.js sends the game's localStorage here.
 final class SaveStore {
     private(set) var values: [String: String]
     private let url: URL

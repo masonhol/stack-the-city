@@ -61,8 +61,8 @@ final class GameTests: XCTestCase {
         seed(coins: 4321)
         let first = try await open()
         try await run(first, "save(); localStorage.setItem('odd', 'é\"\\u2028')")
-        // Clear the web view's own copy without telling the app, as iOS might.
-        try await run(first, "localStorage.clear(); sessionStorage.clear()")
+        // iOS may clear the web view's own storage.
+        await WKWebsiteDataStore.default().removeData(ofTypes: WKWebsiteDataStore.allWebsiteDataTypes(), modifiedSince: .distantPast)
         first.saves.flush()
         let onDisk = SaveStore(url: file).values["stc.next.v1"]
         XCTAssertTrue(try XCTUnwrap(onDisk).contains("skins"), "The game's own save should be on disk")

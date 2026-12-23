@@ -4,7 +4,7 @@ A small Swift app around the game in `next/`. It plays offline, needs iOS 16 or 
 
 - **The game has one copy.** Each build copies `next/index.html` and its font into the app, so gameplay changes reach the app with the next build.
 - `CityStacker/bridge.js` runs before the game and backs its saves, vibration, copy and share with the iPhone's own.
-- `CityStacker/SaveStore.swift` keeps the save in a file that phone backups include. That file wins at launch.
+- `CityStacker/SaveStore.swift` keeps the save in a file that phone backups include. The game reads its save from that file on every load, so the web view's own storage isn't used.
 - The game knows it is in the app from `window.CITY_APP`. Elements with class `web` or `app` show only on that side.
 
 ## Checks

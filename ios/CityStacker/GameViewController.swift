@@ -18,10 +18,14 @@ final class GameViewController: UIViewController {
 
     override func loadView() {
         let config = WKWebViewConfiguration()
-        config.setURLSchemeHandler(GameFiles(), forURLScheme: GameFiles.scheme)
+        config.setURLSchemeHandler(GameFiles(saves: saves), forURLScheme: GameFiles.scheme)
         config.mediaTypesRequiringUserActionForPlayback = []
         config.allowsInlineMediaPlayback = true
         config.userContentController.addScriptMessageHandler(self, contentWorld: .page, name: "app")
+
+        // bridge.js has to run before the game's own code.
+        let bridge = try! String(contentsOf: Bundle.main.url(forResource: "bridge", withExtension: "js")!, encoding: .utf8)
+        config.userContentController.addUserScript(WKUserScript(source: bridge, injectionTime: .atDocumentStart, forMainFrameOnly: true))
 
         webView = WKWebView(frame: .zero, configuration: config)
         webView.navigationDelegate = self
@@ -43,12 +47,6 @@ final class GameViewController: UIViewController {
     }
 
     private func loadGame() {
-        // The save is handed to bridge.js, which puts it in place before the game's own code runs.
-        let source = try! String(contentsOf: Bundle.main.url(forResource: "bridge", withExtension: "js")!, encoding: .utf8)
-        let json = String(decoding: try! JSONEncoder().encode(saves.values), as: UTF8.self)
-        let scripts = webView.configuration.userContentController
-        scripts.removeAllUserScripts()
-        scripts.addUserScript(WKUserScript(source: "(\(source))(\(json));", injectionTime: .atDocumentStart, forMainFrameOnly: true))
         webView.load(URLRequest(url: GameFiles.start))
     }
 
@@ -112,6 +110,6 @@ extension GameViewController: WKNavigationDelegate {
         if url.scheme == "https", action.navigationType == .linkActivated { UIApplication.shared.open(url) }
     }
 
-    // iOS can stop the page to free memory. Start it again from the newest save instead of showing a blank screen.
+    // iOS can stop the page to free memory. Start it again instead of showing a blank screen.
     func webViewWebContentProcessDidTerminate(_ webView: WKWebView) { loadGame() }
 }

@@ -1,24 +1,36 @@
 // Runs before the game. It gives the page the browser features it already looks for, backed by the iPhone's own,
 // so the game in next/ needs no separate version for the app.
-function (saved) {
+(function () {
   const app = msg => window.webkit.messageHandlers.app.postMessage(msg);
   const give = (obj, name, value) => Object.defineProperty(obj, name, { value, configurable: true });
   window.CITY_APP = true;
 
-  /* ---------- saves: every change to localStorage is copied to a file in the app ---------- */
-  const { setItem, removeItem } = Storage.prototype;
-  // The file wins at launch. After a reload within the same launch, localStorage is already the newer one.
-  if (!sessionStorage.getItem('app.started')) {
-    for (const key in saved) setItem.call(localStorage, key, saved[key]);
-    setItem.call(sessionStorage, 'app.started', '1');
-  }
+  /* ---------- saves: localStorage reads and writes go to the app's own file (SaveStore.swift) ---------- */
+  // Asked for on every load, including reloads, so the page never starts from an older save than the file's.
+  let saves = null;
+  try {
+    const ask = new XMLHttpRequest();
+    ask.open('GET', 'saves.json', false);
+    ask.send();
+    saves = new Map(Object.entries(JSON.parse(ask.responseText)));
+  } catch (e) { console.error('Could not read the save', e); }
+  // Without the save, let the game run but never write over the file with a new city.
+  const keep = (key, value) => { if (saves) app({ do: 'save', key, value }).catch(() => {}); };
+  const mem = saves || new Map();
+  const { getItem, setItem, removeItem } = Storage.prototype;
+  Storage.prototype.getItem = function (key) {
+    if (this !== localStorage) return getItem.call(this, key);
+    return mem.has(String(key)) ? mem.get(String(key)) : null;
+  };
   Storage.prototype.setItem = function (key, value) {
-    setItem.call(this, key, value);
-    if (this === localStorage) app({ do: 'save', key: String(key), value: String(value) }).catch(() => {});
+    if (this !== localStorage) return setItem.call(this, key, value);
+    mem.set(String(key), String(value));
+    keep(String(key), String(value));
   };
   Storage.prototype.removeItem = function (key) {
-    removeItem.call(this, key);
-    if (this === localStorage) app({ do: 'save', key: String(key), value: null }).catch(() => {});
+    if (this !== localStorage) return removeItem.call(this, key);
+    mem.delete(String(key));
+    keep(String(key), null);
   };
 
   /* ---------- vibration, copy and share ---------- */
@@ -36,4 +48,4 @@ function (saved) {
     const done = await app({ do: 'share', text: text || '', url: url || '', image: image || '' });
     if (!done) throw new DOMException('Share cancelled', 'AbortError');
   });
-}
+})();
