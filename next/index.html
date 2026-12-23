@@ -13,6 +13,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" href="icon-192.png">
 <style>
+html.inapp .web,html:not(.inapp) .app{display:none!important}.lnk{display:flex;gap:14px;flex-shrink:0}.lnk a{color:inherit;font-weight:600;padding:10px 0}
 @font-face{font-family:Fredoka;font-weight:300 700;font-display:swap;src:url(fredoka.woff2) format('woff2')}
 :root{color-scheme:dark;--ink:#22183f;--sun:#ffc145;--sunD:#c98a0b;--cream:#fff6e6;--coral:#ff7b6b}
 *{box-sizing:border-box;min-width:0}
@@ -346,11 +347,13 @@ body:has(#city.on) #ach{top:calc(env(safe-area-inset-top) + 8px)}
     <div class="set"><div><b>Stacking view</b><span>3D in your city, or the original flat 2D. Daily and Modes are always 2D</span></div><button class="tg on" id="setView">3D</button></div>
     <div class="set"><div><b>Aim guide</b><span>Faint lines over the top floor's edges</span></div><button class="tg" id="guide">On</button></div>
     <div class="set"><div><b>Screen shake</b><span>Shake on slices and misses</span></div><button class="tg" id="shk">On</button></div>
-    <h3>This preview</h3>
-    <div class="set col2"><div><b id="pvT">Your live game is untouched</b><span id="pvD"></span></div><button id="pvCopy">Copy my live city again</button><button id="pvNew">Try it as a new player</button><div id="pvC" hidden><p>This replaces the city in the preview with a fresh copy of your live one.</p><button class="coral" id="pvY">Replace preview city</button></div></div>
+    <h3 class="web">This preview</h3>
+    <div class="set col2 web"><div><b id="pvT">Your live game is untouched</b><span id="pvD"></span></div><button id="pvCopy">Copy my live city again</button><button id="pvNew">Try it as a new player</button><div id="pvC" hidden><p>This replaces the city in the preview with a fresh copy of your live one.</p><button class="coral" id="pvY">Replace preview city</button></div></div>
     <h3>Backup</h3>
-    <div class="set col2"><div><b>Back up your city</b><span id="bkInfo"></span></div><p>Your city is only saved in this browser, and Safari can clear it if you don't play for a while. Copy this code and keep it somewhere safe, like Notes.</p><button class="pri" id="bkCopy">Copy backup code</button></div>
+    <div class="set col2"><div><b>Back up your city</b><span id="bkInfo"></span></div><p class="web">Your city is only saved in this browser, and Safari can clear it if you don't play for a while. Copy this code and keep it somewhere safe, like Notes.</p><p class="app">Your city is saved on this phone and included in its iCloud or computer backups. You can also copy this code and keep it somewhere safe, like Notes.</p><button class="pri" id="bkCopy">Copy backup code</button></div>
     <div class="set col2"><div><b>Restore a backup</b><span>Replaces the city on this device</span></div><textarea id="bkIn" rows="3" placeholder="Paste your backup code here" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Backup code"></textarea><button id="bkGo">Check code</button><p id="bkMsg" role="status" hidden></p><button class="coral" id="bkYes" hidden>Replace my city</button></div>
+    <h3>About</h3>
+    <div class="set"><div><b>Privacy and help</b><span>City Stacker collects no data about you</span></div><span class="lnk"><a href="https://masonhol.github.io/stack-the-city/city-stacker/privacy.html" target="_blank" rel="noopener">Privacy</a> <a href="https://masonhol.github.io/stack-the-city/city-stacker/" target="_blank" rel="noopener">Help</a></span></div>
     <h3>Progress</h3>
     <div class="set"><div><b>Reset everything</b><span>Deletes your city, coins and goals on this device</span></div><button id="reset" style="min-height:40px;font-size:15px;padding:6px 12px">Reset</button></div>
     <div class="set" id="resetC" hidden><div><b>Are you sure?</b><span>This can't be undone.</span></div><button class="coral" id="resetY" style="min-height:40px;font-size:15px;padding:6px 12px">Delete</button></div>
@@ -659,6 +662,7 @@ const fmt=n=>Math.floor(n).toLocaleString();
 
 /* ---------- save data ---------- */
 // The preview keeps its own save. It only ever reads the live game's save, to start from a copy of that city.
+const APP=!!window.CITY_APP,WEB=APP?'https://masonhol.github.io/stack-the-city/next/':location.origin+location.pathname;
 const LIVE='stc.v1',SLOTK='stc.next.slot';
 const SLOT=(()=>{try{return localStorage.getItem(SLOTK)==='new'?'new':'main'}catch(e){return 'main'}})();
 const KEY=SLOT==='new'?'stc.next.new.v1':'stc.next.v1';
@@ -2580,7 +2584,7 @@ function decodeCity(code){
 }
 async function shareCity(){
   if(!S.towers.length){toast('Build a tower here first, then share it.');return}
-  const url=location.origin+location.pathname+'#v='+encodeCity();
+  const url=WEB+'#v='+encodeCity();
   const text='Come see my city in City Stacker!';
   S.st.shared=1;save();checkAch();
   try{if(navigator.share){await navigator.share({title:'City Stacker',text,url});return}}catch(e){if(e&&e.name==='AbortError')return}
@@ -2633,10 +2637,11 @@ const canBuy=()=>UPG.some(u=>!S.up[u.id]&&S.coins>=u.c)||Object.keys(SKIN).some(
 function startEdit(){closeSheets();$('info').classList.remove('on');sel=null;PLACE=null;moveObj=null;EDIT=true;setMode('Tap a building, then tap where it should go.')}
 function goSettings(){mode='menu';closeSheets();renderSet();renderBackup();show('set')}
 function focusOn(o){const[X,Y]=lotAt(o.gx,o.gy);camTo({x:X,y:Y-(o.h||4)*FH1*.5+H*.1/Math.max(1,CAM.z),z:Math.max(1,CAM.z)},450)}
-/* ---------- home screen app ---------- */
+/* ---------- home screen app, and the iPhone app (ios/), which sets CITY_APP and answers as an installed app ---------- */
 const STANDALONE=navigator.standalone===true||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches);
 let INST=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();INST=e});
 if('serviceWorker'in navigator&&/^http/.test(location.protocol))navigator.serviceWorker.register('sw.js',{scope:'./'}).catch(()=>{});
+if(APP)document.documentElement.classList.add('inapp');
 function goInstall(){mode='menu';closeSheets();show('install');const b=$('inCopy');b.disabled=true;$('inNow').hidden=!INST;$('inMove').hidden=!allTowers().length;makeBackup().then(c=>{BK=c;b.disabled=false})}
 /* ---------- screens ---------- */
 const LOOK=()=>cityFit(H*.075);
@@ -2764,7 +2769,7 @@ tap('pmQuit',()=>{closePause();G.target=null;goHome()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&mode==='play'&&!G.menu)openPause()});
 const STREAK=[20,30,40,60,80,100,150];
 function streakInfo(){const t=dayKey(),y=new Date();y.setDate(y.getDate()-1);const yk=dayKey(y);if(S.streak.last===t)return null;const n=S.streak.last===yk?S.streak.n+1:1;return{n,r:STREAK[(n-1)%7]}}
-tap('oCopy',async()=>{try{if(navigator.share){await navigator.share({text:G.lastShare+' '+location.origin+location.pathname});return}}catch(e){if(e&&e.name==='AbortError')return}try{await navigator.clipboard.writeText(G.lastShare);toast('Copied. Paste it to a friend.')}catch(e){toast(G.lastShare)}});
+tap('oCopy',async()=>{try{if(navigator.share){await navigator.share({text:G.lastShare+' '+WEB});return}}catch(e){if(e&&e.name==='AbortError')return}try{await navigator.clipboard.writeText(G.lastShare);toast('Copied. Paste it to a friend.')}catch(e){toast(G.lastShare)}});
 $('shopList').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;ac();
   if(b.dataset.buy){const u=UPG.find(x=>x.id===b.dataset.buy);if(!u||S.coins<u.c||S.up[u.id])return;accrue();S.coins-=u.c;S.up[u.id]=1;save();sfx.buy();toast(u.n+' added to your city');}
