@@ -1,0 +1,39 @@
+name: iPhone app check
+
+on:
+  pull_request:
+    paths: ['ios/**', 'next/**', '.github/workflows/ios-*.yml']
+  push:
+    branches: [main]
+    paths: ['ios/**', 'next/**', '.github/workflows/ios-*.yml']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: macos-26-intel  # the Apple silicon pool often has no free Macs
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - name: Run the game on an iPhone simulator
+        working-directory: ios
+        run: |
+          set -o pipefail
+          xcodebuild test -project CityStacker.xcodeproj -scheme CityStacker \
+            -destination 'platform=iOS Simulator,name=iPhone 17 Pro Max' \
+            -derivedDataPath "$RUNNER_TEMP/build" CODE_SIGNING_ALLOWED=NO 2>&1 | tee "$RUNNER_TEMP/test.log" | xcbeautify --renderer github-actions
+      - name: Build the App Store version without signing it
+        working-directory: ios
+        run: |
+          set -o pipefail
+          xcodebuild archive -project CityStacker.xcodeproj -scheme CityStacker \
+            -destination 'generic/platform=iOS' -archivePath "$RUNNER_TEMP/CityStacker.xcarchive" \
+            CODE_SIGNING_ALLOWED=NO 2>&1 | xcbeautify --renderer github-actions
+          APP="$RUNNER_TEMP/CityStacker.xcarchive/Products/Applications/CityStacker.app"
+          for f in web/index.html web/fredoka.woff2 bridge.js PrivacyInfo.xcprivacy Assets.car; do test -s "$APP/$f"; done
+          /usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' -c 'Print :MinimumOSVersion' -c 'Print :DTSDKName' "$APP/Info.plist"
