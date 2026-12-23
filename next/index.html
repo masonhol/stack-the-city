@@ -255,7 +255,7 @@ body:has(#city.on) #toast{bottom:calc(env(safe-area-inset-bottom) + 104px)}
 #tdAll{width:100%;margin:0 0 12px;min-height:50px}
 .mo{min-height:78px;justify-content:center;gap:6px;position:relative}.mo svg{width:26px;height:26px;margin:0}#mNext{margin:12px 2px 0;text-align:center}
 #prep{position:absolute;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 14px);margin:0 auto;max-width:480px;background:rgba(20,12,40,.72);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-radius:20px;padding:8px;pointer-events:auto}
-#prep .zones{margin:0}#prep .zones button{box-shadow:none}.prow{display:flex;gap:6px;margin-top:6px}.prow button{flex:1;min-height:44px;font-size:14px;padding:6px 10px;border-radius:12px;background:rgba(255,255,255,.14);color:#fff;box-shadow:none}.prow button.on{background:var(--cream);color:var(--ink)}
+#prep .zones{margin:0}#prep .zones button{box-shadow:none}.prow{display:flex;gap:6px;margin-top:6px}.prow button small{font-size:11px;margin:0;line-height:1.1}.prow button{line-height:1.2;white-space:nowrap;flex:1;min-height:44px;font-size:14px;padding:6px 10px;border-radius:12px;background:rgba(255,255,255,.14);color:#fff;box-shadow:none}.prow button.on{background:var(--cream);color:var(--ink)}
 #pBoosts{margin-top:8px;max-height:36vh;overflow-y:auto}#pBoosts .bst em{position:static;align-self:flex-start;margin-top:3px}
 #hud.prepon #hint{margin-bottom:calc(env(safe-area-inset-bottom) + 142px)}#hud:has(#pBoosts:not([hidden])) #hint{display:none}
 #over{justify-content:flex-end}#over .card{position:relative;max-height:78vh;animation:up .28s cubic-bezier(.2,.9,.3,1)}@keyframes up{from{transform:translateY(60px)}to{transform:none}}
@@ -343,6 +343,7 @@ body:has(#city.on) #ach{top:calc(env(safe-area-inset-top) + 8px)}
     <div class="set"><div><b>Sound effects</b><span>Drops, slices and coins</span></div><button class="tg" id="snd">On</button></div>
     <div class="set"><div><b>Music</b><span>Lo-fi loop that grows with your combo</span></div><button class="tg" id="mus">On</button></div>
     <div class="set"><div><b>Haptics</b><span>Little buzzes when floors land</span></div><button class="tg" id="hap">On</button></div>
+    <div class="set"><div><b>Stacking view</b><span>3D in your city, or the original flat 2D. Daily and Modes are always 2D</span></div><button class="tg on" id="setView">3D</button></div>
     <div class="set"><div><b>Aim guide</b><span>Faint lines over the top floor's edges</span></div><button class="tg" id="guide">On</button></div>
     <div class="set"><div><b>Screen shake</b><span>Shake on slices and misses</span></div><button class="tg" id="shk">On</button></div>
     <h3>This preview</h3>
@@ -365,13 +366,13 @@ body:has(#city.on) #ach{top:calc(env(safe-area-inset-top) + 8px)}
     <div><span class="tag" id="mode">Downtown</span><span class="tag" id="wind" hidden></span><span class="tag" id="ctag" hidden></span></div>
   </div>
   <div id="hint">Tap anywhere to drop</div>
-  <div id="prep" hidden><div class="zones" id="pZone"></div><div class="prow" id="pRow"><button id="pBoost">Boosts</button><button id="pCrane">Crane</button></div><div class="boosts" id="pBoosts" hidden></div></div>
+  <div id="prep" hidden><div class="zones" id="pZone"></div><div class="prow" id="pRow"><button id="pBoost">Boosts</button><button id="pCrane">Crane</button><button id="pView">View · 3D</button></div><div class="boosts" id="pBoosts" hidden></div></div>
   <div class="card" id="pm">
     <h2>Paused</h2>
     <p class="rp" id="pmInfo"></p>
     <div class="stack">
       <button class="pri" id="pmGo">Resume</button>
-      <button id="pmRe">Restart</button>
+      <div class="row"><button id="pmRe">Restart</button><button id="pmView">2D view</button></div>
       <button id="pmEnd">Finish tower here<small>Keeps the floors you've built</small></button>
       <button id="pmQuit">Leave this lot<small>This tower won't be saved</small></button>
     </div>
@@ -1335,7 +1336,7 @@ function spawn(){
     wEl.hidden=false;wEl.textContent=a<.15?'Calm':(G.wind<0?'← ':'')+(a>.6?'Strong wind':'Breeze')+(G.wind>0?' →':'');
   }else{G.wind=0;wEl.hidden=true}
 }
-function movAt(ph){const s=Math.sin(ph),tri=2/Math.PI*Math.asin(clamp(s,-1,1));return(.65*tri+.35*s)*(G.iso?Math.min(AMP,BW*.78):AMP)-G.mov.w/2+(G.ds==='neon'?Math.sin(G.rt*.9)*BW*.4:0)}
+function movAt(ph){const s=Math.sin(ph),tri=2/Math.PI*Math.asin(clamp(s,-1,1));return(.65*tri+.35*s)*(G.iso&&!S.v2d?Math.min(AMP,BW*.78):AMP)-G.mov.w/2+(G.ds==='neon'?Math.sin(G.rt*.9)*BW*.4:0)}
 function movX(){return movAt(G.mov.ph)}
 const topY=()=>G.floors.length*FH;
 const hangY=()=>topY()+FH*3.2;
@@ -1405,7 +1406,7 @@ function lockStage(){
   else{const t={id:'t'+Date.now().toString(36)+Math.floor(Math.random()*1e6).toString(36),at:Date.now(),d:dayKey(),h:n,p:G.pi,f:packF(G.floors.slice(1)),daily:false,pf:0,ds:G.ds,sk:G.sk,z:G.z,wip:G.fin};
     if(G.target){t.gx=G.target.gx;t.gy=G.target.gy}
     S.towers.push(t);placeAll(S);S.st.towers++;G.ext=t;G.target=null;if(STK)STK.ext=t}
-  G.k0=n;G.lock=1;G.bonus+=5;save();
+  G.texts=[];G.k0=n;G.lock=1;G.bonus+=5;save();
   if(!won){G.banner={t:n+' floors locked in!',sub:(c.f-n)+' to go',life:2};cpTag();for(let i=0;i<34;i++)G.parts.push({x:(Math.random()-.5)*BW*1.4,y:topY()+FH,vx:(Math.random()-.5)*280,vy:140+Math.random()*260,life:1.2,c:i%2?'#ffd36b':'#fff6c8'});[523,659,784,1047,1319].forEach((q,i)=>tone(q,.2,'triangle',.13,0,i*.07));buzz([20,30,40])}
 }
 function offerRebuild(){
@@ -1552,20 +1553,22 @@ function drawPlay(){
     const f=G.floors[i],y=sy((i+1)*FH)+lo;
     if(y>H+FH||y<-FH)continue;
     if(i===0)drawLobby(W/2+f.x,y,f.w,FH,p,sk);else drawFloor(W/2+f.x,y,f.w,FH,p,i,sk,ds);
+    if(G.fin&&i&&i%CPF===0){cx.fillStyle='#ffd36b';cx.fillRect(W/2+f.x-3,y-1,f.w+6,5)}
   }
   if(G.flash>0){const f=G.floors[G.floors.length-1],y=sy(G.floors.length*FH)+lo;
     cx.fillStyle='rgba(255,255,255,'+G.flash*.8+')';cx.fillRect(W/2+f.x,y,f.w,FH);
     cx.strokeStyle='rgba(255,240,180,'+G.flash+')';cx.lineWidth=3;const g=(1-G.flash)*24;cx.strokeRect(W/2+f.x-g,y-g,f.w+g*2,FH+g*2)}
   for(const d of G.debris){cx.save();cx.translate(W/2+d.x+d.w/2,sy(d.y)-FH/2);cx.rotate(d.rot);drawFloor(-d.w/2,-FH/2,d.w,FH,p,d.s,sk,ds);cx.restore()}
   if(G.fall){drawFloor(W/2+G.fall.x,sy(G.fall.y+FH),G.fall.w,FH,p,G.floors.length,sk,ds);if(G.fall.sp)spMark(W/2+G.fall.x,sy(G.fall.y+FH),G.fall.w,G.fall.sp);if(G.fall.jp)jpMark(W/2+G.fall.x,sy(G.fall.y+FH),G.fall.w)}
-  if(!G.ext&&S.best>0&&G.overT<0){const by2=sy((S.best+1)*FH);if(by2>0&&by2<H){cx.strokeStyle=G.rec?'rgba(126,224,161,.7)':'rgba(255,255,255,.55)';cx.lineWidth=2;cx.setLineDash([8,6]);cx.beginPath();cx.moveTo(0,by2);cx.lineTo(W,by2);cx.stroke();cx.setLineDash([]);cx.fillStyle='rgba(20,12,40,.6)';cx.fillRect(8,by2-22,74,18);cx.fillStyle='#fff';cx.font='600 12px Fredoka, sans-serif';cx.textAlign='left';cx.fillText((G.rec?'Old best ':'Best ')+S.best,14,by2-9)}}
+  const bn=G.fin?nextCP(G.floors.length-1,G.fin):G.ext?0:S.best,bl=(G.fin?(bn>=CH[G.fin].fin.f?'Finish ':'Checkpoint '):G.rec?'Old best ':'Best ')+bn;
+  if(bn>0&&G.overT<0){const by2=sy((bn+1)*FH);if(by2>H*.19+40&&by2<H){cx.strokeStyle=G.rec?'rgba(126,224,161,.7)':'rgba(255,255,255,.55)';cx.lineWidth=2;cx.setLineDash([8,6]);cx.beginPath();cx.moveTo(0,by2);cx.lineTo(W,by2);cx.stroke();cx.setLineDash([]);cx.font='600 12px Fredoka, sans-serif';cx.textAlign='left';cx.fillStyle='rgba(20,12,40,.6)';cx.fillRect(8,by2-22,cx.measureText(bl).width+12,18);cx.fillStyle='#fff';cx.fillText(bl,14,by2-9)}}
   if(S.guide&&G.mov&&!G.fall){const t=G.floors[G.floors.length-1],ty=sy(G.floors.length*FH),hy=sy(hangY());cx.strokeStyle='rgba(255,255,255,.28)';cx.lineWidth=1.5;cx.setLineDash([4,5]);cx.beginPath();cx.moveTo(W/2+t.x,ty);cx.lineTo(W/2+t.x,hy);cx.moveTo(W/2+t.x+t.w,ty);cx.lineTo(W/2+t.x+t.w,hy);cx.stroke();cx.setLineDash([])}
   cx.restore();
   // crane
   const jy=Math.round(H*.19);
   let bx=null,by=null,bw=0;
   if(G.mov){bw=G.mov.w;bx=W/2+movX();by=sy(hangY()+FH)}
-  else if(G.overT<0){bw=G.floors[G.floors.length-1].w;bx=W/2-bw/2;by=sy(G.hookY+FH)}
+  else if(G.overT<0){bw=G.floors[G.floors.length-1].w;bx=W/2-bw/2;by=sy(hangY()+FH)}
   const jx=bx!==null?bx+bw/2:W/2,jc=ds==='neon'?'#ff3fd8':'#ffc145';
   cx.fillStyle='rgba(20,12,40,.25)';cx.fillRect(0,jy-4,W,22);
   cx.strokeStyle=jc;cx.lineWidth=3;cx.beginPath();cx.moveTo(0,jy);cx.lineTo(W,jy);cx.moveTo(0,jy+14);cx.lineTo(W,jy+14);
@@ -2294,6 +2297,21 @@ const axis=()=>{const U=prismF().U;return[U[0]*TD*2/BW,U[1]*TD*2/BW]};
 const zAt=y=>LH0+(y/FH-1)*FH1;
 const pct=x=>(x+BW/2)/BW*100;
 function stkPt(x,y){const a=axis();return[STK.X+a[0]*x,STK.Y+a[1]*x-zAt(y)]}
+// 2D view of a tower in the city: the side-on scene opens from the lot in a circle and closes back onto it
+let FLIFT=0;
+function drawFlat(){
+  const cy=CITY_CY(),side=()=>{G.cam-=FLIFT;try{drawPlay()}finally{G.cam+=FLIFT}};
+  // on short screens the scene moves up while the building type panel covers the street
+  FLIFT+=((G.prep?Math.max(0,GY+24-$('prep').getBoundingClientRect().top):0)-FLIFT)*Math.min(1,DTF*9);
+  if(mode==='play'&&!CAMA)Object.assign(CAM,stkTarget());
+  const k=clamp((STKK-.3)/.7,0,1);
+  if(k<1)drawIso(CAM,cy,false);
+  if(k<=0)return;
+  if(k>=1){side();return}
+  const x=W/2+(STK.X-CAM.x)*CAM.z,y=cy+(STK.Y-zTop()*.5-CAM.y)*CAM.z,R=Math.hypot(Math.max(x,W-x),Math.max(y,H-y))*k*k;
+  cx.save();cx.beginPath();cx.arc(x,y,R,0,7);cx.clip();side();cx.restore();
+  cx.strokeStyle='#ffc145';cx.lineWidth=5;cx.beginPath();cx.arc(x,y,R,0,7);cx.stroke();
+}
 function drawStack(){
   const cy=CITY_CY();
   if(mode==='play'&&!CAMA){const t=stkTarget(),k=Math.min(1,DTF*5);CAM.x+=(t.x-CAM.x)*k;CAM.y+=(t.y-CAM.y)*k;CAM.z=t.z;const top=CAM.y-cy/CAM.z;if(STK.bg.w&&STK.bg.y0>0&&top<STK.bg.y0+2)stkBG(t)}
@@ -2378,8 +2396,8 @@ function renderPrep(){
   const E=econ(S),hr=E.f.res>0,nd={res:!hr?1:E.jobs?clamp((E.jobs-E.pop)/E.jobs,0,1):0,com:hr?1-E.shops:0,off:hr?1-E.work:0,ind:hr?1-E.work:0},pz=$('pZone');pz.textContent='';pz.hidden=!!G.ext;
   if(!G.ext)for(const k of ZK){const Z0=ZONE[k],b=document.createElement('button'),v=nd[k];b.innerHTML='<b>'+Z0.s+'</b><small class="nd'+(v>=.5?' hi':v>=.15?' md':'')+'">'+(v>=.5?'High need':v>=.15?'Some need':!hr&&k!=='res'?'Needs homes':'Not needed')+'</small>';if(G.z===k){b.className='on';b.style.background=Z0.c}b.setAttribute('aria-pressed',G.z===k);b.addEventListener('click',e=>{e.stopPropagation();ac();sfx.click();G.z=k;renderPrep()});pz.appendChild(b)}
   if(!Array.isArray(S.bsel))S.bsel=[];S.bsel=S.bsel.filter(k=>BOOST[k]);
-  const bs=has('boosts'),tot=S.bsel.reduce((a,k)=>a+BOOST[k].c,0),ds=isl()==='home'&&!G.fin&&S.dists.length>1;$('pRow').hidden=!bs&&!ds;$('pBoost').hidden=!bs;$('pCrane').hidden=!ds;
-  $('pBoost').textContent=S.bsel.length?'Boosts · '+S.bsel.length+' on · '+tot:'Boosts';$('pCrane').textContent='Crane · '+DIST[G.ds].n;
+  const bs=has('boosts'),tot=S.bsel.reduce((a,k)=>a+BOOST[k].c,0),ds=isl()==='home'&&!G.fin&&S.dists.length>1;$('pView').innerHTML='<small>View</small>'+(S.v2d?'2D':'3D');$('pBoost').hidden=!bs;$('pCrane').hidden=!ds;
+  $('pBoost').innerHTML='<small>Boosts</small>'+(S.bsel.length?S.bsel.length+' on · '+tot:'None');$('pCrane').innerHTML='<small>Crane</small>'+DIST[G.ds].n;
   $('pBoosts').innerHTML=PREPT==='b'&&bs?Object.keys(BOOST).map(k=>{const B=BOOST[k],on=S.bsel.includes(k);return'<button class="bst'+(on?' on':'')+'" data-boost="'+k+'" aria-pressed="'+on+'"><b>'+B.n+'</b><span>'+B.d+'</span><em>'+B.c+'</em></button>'}).join(''):PREPT==='c'&&ds?DK.filter(k=>S.dists.includes(k)).map(k=>'<button class="bst'+(k===G.ds?' on':'')+'" data-crane="'+k+'" aria-pressed="'+(k===G.ds)+'"><b>'+DIST[k].n+'</b><span>'+DIST[k].d+'</span>'+(DBON[k]?'<em>+'+Math.round(DBON[k]*100)+'%</em>':'')+'</button>').join(''):'';
   $('pBoosts').hidden=!$('pBoosts').innerHTML;$('pBoost').classList.toggle('on',PREPT==='b');$('pCrane').classList.toggle('on',PREPT==='c')}
 let PREPT='';
@@ -2640,6 +2658,9 @@ tap('tToday',()=>openSheet('tdSheet','tToday',renderToday));tap('tMore',()=>open
 tap('tdAll',()=>claimRows(TROWS.filter(r=>r.r===1)));
 tap('chChip',()=>{const k=isl(),p=prog(k),nx=CHAP[CH[k].i+1];if(finOpen(k))startFinale();else if(p.done&&nx)travel(nx.k);else goIsles()});
 $('islList').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;e.stopPropagation();ac();musicStart();sfx.click();if(b.dataset.fin)startFinale();else if(b.dataset.go)travel(b.dataset.go)});
+// the same run can be drawn in the city (3D) or side on (2D), so the view can change at any time
+const flipView=()=>{S.v2d=S.v2d?0:1;save()};
+tap('setView',()=>{flipView();renderSet()});tap('pView',()=>{flipView();renderPrep()});tap('pmView',()=>{flipView();closePause()});
 tap('pBoost',()=>{PREPT=PREPT==='b'?'':'b';renderPrep()});tap('pCrane',()=>{PREPT=PREPT==='c'?'':'c';renderPrep()});
 $('pBoosts').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;e.stopPropagation();ac();sfx.click();const y=$('pBoosts').scrollTop;if(b.dataset.boost){const k=b.dataset.boost;S.bsel=S.bsel.includes(k)?S.bsel.filter(x=>x!==k):[...S.bsel,k];save();renderPrep();$('pBoosts').scrollTop=y}
   else{S.dist=b.dataset.crane;save();PREPT='';startStack(G.target,{z:G.z,quick:1})}});
@@ -2699,7 +2720,7 @@ for(const k of ['hap','guide','shk'])tap(k,()=>{S[k]=!S[k];save();renderSet();if
 tap('bSet',goSettings);
 tap('reset',()=>{$('resetC').hidden=false;$('resetC').scrollIntoView({block:'nearest'})});
 tap('resetY',()=>{LOCK=true;try{localStorage.removeItem(KEY)}catch(e){}location.reload()});
-function renderSet(){const L={snd:S.snd,mus:S.mus,hap:S.hap,guide:S.guide,shk:S.shk};for(const k in L){const b=$(k);b.textContent=L[k]?'On':'Off';b.classList.toggle('on',!!L[k]);b.setAttribute('aria-pressed',L[k]?'true':'false')}$('mus').disabled=!S.snd;$('resetC').hidden=true}
+function renderSet(){$('setView').textContent=S.v2d?'2D':'3D';const L={snd:S.snd,mus:S.mus,hap:S.hap,guide:S.guide,shk:S.shk};for(const k in L){const b=$(k);b.textContent=L[k]?'On':'Off';b.classList.toggle('on',!!L[k]);b.setAttribute('aria-pressed',L[k]?'true':'false')}$('mus').disabled=!S.snd;$('resetC').hidden=true}
 /* ---------- backup codes: STC1 = plain, STC2 = deflated; both base64url of the save JSON plus a checksum ---------- */
 const b64=u=>{let t='';for(let i=0;i<u.length;i+=8192)t+=String.fromCharCode(...u.subarray(i,i+8192));return btoa(t).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
 const unb64=t=>Uint8Array.from(atob(t.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
@@ -2734,7 +2755,7 @@ tap('bkGo',async()=>{const v=await readBackup($('bkIn').value),m=$('bkMsg');BKN=
   (v?$('bkYes'):m).scrollIntoView({block:'nearest'})});
 tap('bkYes',()=>{if(!BKN)return;try{localStorage.setItem(KEY,BKN.j)}catch(e){toast('Could not save the backup on this device.');return}LOCK=true;location.reload()});
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{})}catch(e){}
-function openPause(){if(mode!=='play'||G.overT>=0||G.paused||G.prep)return;G.menu=true;const n=G.floors.length-1-G.r0;$('pmInfo').textContent=(G.fin?CH[G.fin].fin.n+' · ':G.ext?'Raising '+towerName(G.ext)+' · ':'')+n+(n===1?' floor':' floors')+' so far · '+G.perf+' perfect';$('pmEnd').disabled=n<1;$('pmEnd').querySelector('small').textContent=G.fin?'Keeps floors up to the last checkpoint':"Keeps the floors you've built";$('pmQuit').querySelector('small').textContent=G.fin?(G.k0?'Your '+G.k0+' locked floors are safe':'Nothing is locked in yet'):G.ext?"New floors won't be saved":"This tower won't be saved";$('pm').classList.add('on');sfx.click()}
+function openPause(){if(mode!=='play'||G.overT>=0||G.paused||G.prep)return;G.menu=true;const n=G.floors.length-1-G.r0;$('pmInfo').textContent=(G.fin?CH[G.fin].fin.n+' · ':G.ext?'Raising '+towerName(G.ext)+' · ':'')+n+(n===1?' floor':' floors')+' so far · '+G.perf+' perfect';$('pmEnd').disabled=n<1;$('pmView').hidden=!G.iso;$('pmView').textContent=(S.v2d?'3D':'2D')+' view';$('pmEnd').querySelector('small').textContent=G.fin?'Keeps floors up to the last checkpoint':"Keeps the floors you've built";$('pmQuit').querySelector('small').textContent=G.fin?(G.k0?'Your '+G.k0+' locked floors are safe':'Nothing is locked in yet'):G.ext?"New floors won't be saved":"This tower won't be saved";$('pm').classList.add('on');sfx.click()}
 function closePause(){G.menu=false;$('pm').classList.remove('on')}
 tap('pmGo',()=>{closePause();sfx.click()});
 tap('pmRe',()=>{closePause();if(G.iso)startStack(G.target,{ext:G.ext,fin:G.fin,z:G.z,paid:G.lock?null:G.boost,quick:1});else newRun(G.mode==='daily',G.ds,null,G.chal,G.boost)});
@@ -2861,6 +2882,7 @@ function frame(now){
   if(!skyG.city||Math.floor(T)!==Math.floor(T-dt))updateCitySky();
   camStep();update(dt);
   if((mode==='play'||mode==='over')&&!G.iso)drawPlay();
+  else if(G.iso&&STK&&STKK>0&&S.v2d&&(mode==='play'||mode==='over'))drawFlat();
   else if(G.iso&&STK&&STKK>0)drawStack();
   else drawIso(CAM,CITY_CY(),mode==='city');
   if(mode==='over'&&G.iso&&NEWT)drawNew();
