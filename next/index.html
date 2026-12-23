@@ -267,6 +267,26 @@ body:has(#city.on) #toast{bottom:calc(env(safe-area-inset-bottom) + 104px)}
 .ig{display:flex;align-items:center;gap:8px;font-size:14px;padding:4px 0}.ig i{width:22px;height:22px;border-radius:50%;background:#ead9bd;font-style:normal;font-size:13px;font-weight:700;display:grid;place-items:center;flex:none}.ig.ok i{background:#7ee0a1}.ig span{flex:1;line-height:1.25}.ig small{font-weight:600;opacity:.7}.ig.fin{border-top:1px solid #ead9bd;margin-top:4px;padding-top:8px;font-weight:600}.ig.fin.ok i{background:var(--sun)}
 #fade{position:fixed;inset:0;z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;opacity:0;pointer-events:none;transition:opacity .3s;text-align:center;padding:24px}#fade.on{opacity:1;pointer-events:auto}#fade b{font-size:38px;text-shadow:0 4px 0 rgba(60,20,70,.5)}#fade span{font-size:17px;max-width:300px;text-shadow:0 2px 6px rgba(0,0,0,.5)}
 .step b{font-size:17px}
+/* polish pass */
+#hud .top{display:grid;grid-template-columns:1fr auto 1fr}#hud .top>.icon{justify-self:start}#hud .top>div:last-child{display:flex;flex-direction:column;align-items:flex-end;gap:6px}#hud .tag{background:rgba(20,12,40,.62);margin:0}#hud #ctag{background:#ff7b6b}
+#hint{background:rgba(20,12,40,.72);text-shadow:none;font-size:17px}@keyframes pulse{to{opacity:.72}}
+.sheet,#info{bottom:calc(env(safe-area-inset-bottom) + 102px)!important}
+body:has(#city.on) #ach{top:calc(env(safe-area-inset-top) + 8px)}
+#city:has(#nw:not([hidden])) .zoom{display:none}
+.ctool{display:grid;grid-template-columns:1fr 1fr 1.35fr 1fr 1fr}#tBuild{grid-column:1}#tToday{grid-column:2}#tStack{grid-column:3}#tIsl{grid-column:4}#tMore{grid-column:5}.ctool button{grid-row:1}
+.ctool.solo{max-width:520px}.ctool.solo #tToday{background:rgba(20,12,40,.78)}
+.ctool:has(#tToday[hidden]){grid-template-columns:1fr 200px 1fr}.ctool:has(#tToday[hidden]) #tStack{grid-column:2}
+.zones button.on,.zones button.on .nd{color:var(--ink)}#goals .tabs button{padding:6px 7px}#over h2{padding:0 58px}
+.tabs button{padding:6px 9px;font-size:14px;flex:1 0 auto}.tabs{gap:3px}
+.item.done{opacity:1;background:#ddd3c4}.item.lock{background:#cfc6ba;color:#4d4459}.item.lock .th{filter:grayscale(.85);opacity:.75}.lockt{background:#b9afa2;color:#3f3650}.item .ok{color:#1f7a42}
+.item .own{display:inline;font-size:13px;font-weight:700;opacity:1;background:#dff7e7;color:#1f7a42;border-radius:99px;padding:1px 8px;margin-left:6px}
+.item .emo{display:grid;place-items:center;font-size:30px;background:radial-gradient(circle at 50% 40%,#eaf6ff,#cfe4f3)}
+.pc.lock{opacity:1;background:#4b4272;color:#d8d2ee}.pc.gold.lock{background:#6d5a3c;color:#ffe3a0}.pc.got{opacity:1;background:#35634c;color:#d5f5e1}
+.ichips{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0 0}.ichips span{font-size:13px;font-weight:600;background:#f3e6cf;border-radius:99px;padding:3px 10px}.ichips .up{background:#dff7e7;color:#1f7a42}.ichips .dn{background:#ffe1da;color:#a8382a}.ichips .wp{background:#ffe3a3;color:#7a4a10}
+#info p{opacity:1;color:#5a4d63;font-size:14px;line-height:1.35}#iMeta .bar{margin-top:4px}#iMeta .xp{display:flex;justify-content:space-between;margin-top:8px;font-size:13px}#info .zones{margin-top:10px}#info h3{line-height:1.15}
+#chChip .bar{height:5px;margin-top:5px;background:rgba(255,255,255,.2)}#chChip .bar i{background:linear-gradient(90deg,#ffc145,#ff7b6b)}#chChip.go .bar{background:rgba(34,24,63,.2)}#chChip.go .bar i{background:var(--ink)}
+.ig i.cn{background:radial-gradient(circle at 35% 35%,#fff3b0,#ffc145 55%,#c98a0b)}.ibd .bar{margin:2px 0 4px}
+#over h2{font-size:20px}
 @media(prefers-reduced-motion:reduce){.newb,#over .card,#nw{animation:none}}
 </style>
 </head>
@@ -485,19 +505,21 @@ const THEME={
 };
 // goal types: tow towers, tall floors in one tower, pop residents, perf perfect drops, combo, svc parks and services, happy %, com/biz floors
 const CHAP=[
- {k:'home',n:'Home Island',d:'Where it all began. Classic stacking, no surprises.',g:[['tow',5],['tall',10],['pop',60]],fin:{n:'Founders Tower',f:10,c:250}},
- {k:'beach',n:'Sunny Bay',d:'A sea breeze pushes falling floors sideways.',g:[['tow',4],['perf',20],['pop',80]],fin:{n:'Great Lighthouse',f:12,c:500}},
- {k:'neon',n:'Neon Harbour',d:'The crane drifts left and right while it swings.',g:[['tow',5],['combo',5],['com',20]],fin:{n:'Hologram Spire',f:13,c:800}},
- {k:'snow',n:'Frost Peak',d:'Icy floors keep sliding after they land.',g:[['svc',3],['tall',14],['pop',150]],fin:{n:'Ice Palace',f:14,c:1200}},
- {k:'desert',n:'Dune City',d:'Heat haze makes the swinging floor fade in and out.',g:[['tow',6],['perf',40],['happy',70]],fin:{n:'Sun Obelisk',f:15,c:1800}},
- {k:'jungle',n:'Lost Canopy',d:'Vines tug the crane, so its speed keeps changing.',g:[['svc',5],['tall',17],['pop',250]],fin:{n:'Temple of Vines',f:16,c:2600}},
- {k:'volcano',n:'Ember Isle',d:'Tremors knock falling floors sideways.',g:[['tow',7],['combo',7],['biz',40]],fin:{n:'Forge Tower',f:17,c:4000}},
- {k:'sea',n:'Coral Deep',d:'Ocean currents sway the floors as they sink.',g:[['pop',350],['perf',70],['tall',20]],fin:{n:'Pearl Tower',f:18,c:6000}},
- {k:'moon',n:'Luna Base',d:'Low gravity. Floors drift down slowly.',g:[['tow',9],['combo',9],['happy',80]],fin:{n:'Launch Tower',f:20,c:9000}},
- {k:'sky',n:'Cloud Nine',d:'Gusts push floors one way, then the other.',g:[['pop',500],['tall',25],['perf',120]],fin:{n:'Crown of the World',f:24,c:15000}}
+ {k:'home',n:'Home Island',d:'Where it all began. Classic stacking, no surprises.',g:[['tow',12],['tall',20],['perf',60]],fin:{n:'Founders Tower',f:30,c:500}},
+ {k:'beach',n:'Sunny Bay',d:'A sea breeze pushes falling floors sideways.',g:[['tow',8],['combo',6],['pop',180]],fin:{n:'Great Lighthouse',f:34,c:900}},
+ {k:'neon',n:'Neon Harbour',d:'The crane drifts left and right while it swings.',g:[['tow',9],['combo',8],['com',40]],fin:{n:'Hologram Spire',f:38,c:1400}},
+ {k:'snow',n:'Frost Peak',d:'Icy floors keep sliding after they land.',g:[['svc',4],['tall',25],['pop',250]],fin:{n:'Ice Palace',f:42,c:2000}},
+ {k:'desert',n:'Dune City',d:'Heat haze makes the swinging floor fade in and out.',g:[['tow',10],['perf',80],['happy',70]],fin:{n:'Sun Obelisk',f:46,c:3000}},
+ {k:'jungle',n:'Lost Canopy',d:'Vines tug the crane, so its speed keeps changing.',g:[['svc',6],['tall',30],['pop',350]],fin:{n:'Temple of Vines',f:50,c:4200}},
+ {k:'volcano',n:'Ember Isle',d:'Tremors knock falling floors sideways.',g:[['tow',11],['combo',10],['biz',90]],fin:{n:'Forge Tower',f:55,c:6000}},
+ {k:'sea',n:'Coral Deep',d:'Ocean currents sway the floors as they sink.',g:[['pop',450],['perf',120],['tall',35]],fin:{n:'Pearl Tower',f:60,c:9000}},
+ {k:'moon',n:'Luna Base',d:'Low gravity. Floors drift down slowly.',g:[['tow',12],['combo',12],['happy',80]],fin:{n:'Launch Tower',f:65,c:13000}},
+ {k:'sky',n:'Cloud Nine',d:'Gusts push floors one way, then the other.',g:[['pop',600],['tall',40],['perf',200]],fin:{n:'Crown of the World',f:75,c:25000}}
 ];
 const CH=Object.fromEntries(CHAP.map((c,i)=>[c.k,Object.assign(c,{i})]));
 const CHB=.05;
+// a finale is built in stages. Every CPF floors is a checkpoint: those floors are saved, and a miss only costs the floors above it
+const CPF=10,nextCP=(n,k)=>Math.min(CH[k].fin.f,(Math.floor(n/CPF)+1)*CPF);
 /* ---------- gradual unlocks: new cities open one thing at a time, by finished towers ---------- */
 const FEAT=[['today',1,'Today','Your rewards and jobs, all in one list.'],['zones',2,'Building types','Choose homes, shops, offices or industry before you stack.'],['build',3,'Build menu','Add parks, schools and more to empty lots.'],['isl',4,'Islands','Finish three goals and a finale to reach a new island.'],['shop',5,'Shop','New skins, land and city upgrades.'],['daily',6,'Daily skyline','One shared challenge a day, for double coins.'],['boosts',7,'Boosts','Spend coins to give a tower a head start.'],['goals',8,'Goals','Missions, trophies and citizen requests.'],['spin',9,'Daily spin','One free spin every day.'],['modes',10,'Modes','Speed, perfect only and precision challenges.'],['photo',11,'Photo and Share','Show off your city.'],['pass',12,'Season pass','Every floor earns rewards.'],['events',14,'City events','Parades and concerts boost your income.'],['rival',16,'Rival city','Out-grow your rival to win coins.']];
 const FN=Object.fromEntries(FEAT.map(f=>[f[0],f[1]]));
@@ -648,7 +670,7 @@ function cleanTower(v){
   if(!v||typeof v.id!=='string'||!/^t[a-z0-9]{4,30}$/.test(v.id)||!Array.isArray(v.f))return null;
   const f=v.f.slice(0,400).filter(a=>Array.isArray(a)&&a.length===2).map(a=>[clamp(+a[0]||0,0,100),clamp(+a[1]||1,1,100)]);
   if(!f.length)return null;
-  return{id:v.id,at:+v.at||0,d:String(v.d||'').slice(0,10),h:f.length,p:clamp(v.p|0,0,PAL.length-1),f,daily:!!v.daily,pf:+v.pf|0,fin:CH[v.fin]?v.fin:undefined,ds:DIST[v.ds]?v.ds:'downtown',sk:SKIN[v.sk]?v.sk:'classic',z:ZONE[v.z]?v.z:'res',gx:Number.isInteger(v.gx)?v.gx:undefined,gy:Number.isInteger(v.gy)?v.gy:undefined};
+  return{id:v.id,at:+v.at||0,d:String(v.d||'').slice(0,10),h:f.length,p:clamp(v.p|0,0,PAL.length-1),f,daily:!!v.daily,pf:+v.pf|0,fin:CH[v.fin]?v.fin:undefined,wip:CH[v.wip]&&!CH[v.fin]?v.wip:undefined,ds:DIST[v.ds]?v.ds:'downtown',sk:SKIN[v.sk]?v.sk:'classic',z:ZONE[v.z]?v.z:'res',gx:Number.isInteger(v.gx)?v.gx:undefined,gy:Number.isInteger(v.gy)?v.gy:undefined};
 }
 /* ---------- islands: S.towers, svc, land, gn and req always belong to the island you are on. The others wait in S.isl.st ---------- */
 const PERISL=['towers','svc','land','gn','req'];
@@ -663,6 +685,8 @@ if(!S.isl||typeof S.isl!=='object'||!CH[S.isl.cur])S.isl={cur:'home',st:{},pr:{}
 for(const k of ['st','pr'])if(!S.isl[k]||typeof S.isl[k]!=='object')S.isl[k]={};
 delete S.isl.st[S.isl.cur];for(const k in S.isl.st)if(CH[k])cleanIsle(S.isl.st[k]);else delete S.isl.st[k];
 const isl=()=>S.isl.cur;
+// finales used to be 10 to 24 floors. Finished ones keep their reward and can be built up to the new height; goals not yet used are counted again
+if(!(S.isl.v>=2)){for(const k in S.isl.pr){const p=S.isl.pr[k];if(p&&!p.done)p.g={}}for(const o of [S,...Object.values(S.isl.st)])for(const t of o.towers)if(t.fin&&t.h<CH[t.fin].fin.f){t.wip=t.fin;t.fin=undefined}S.isl.v=2}
 const isleSrc=k=>k===isl()?S:S.isl.st[k]||null;
 const allSrc=()=>[S,...Object.values(S.isl.st)];
 const allTowers=()=>allSrc().flatMap(o=>o.towers),allSvc=()=>allSrc().flatMap(o=>o.svc),allLand=()=>allSrc().flatMap(o=>o.land);
@@ -985,12 +1009,12 @@ function iconize(){
   set('bSet','gear','');set('tBuild','build','Build');set('tToday','gift','Today');set('tStack','crane','Stack');set('tIsl','isle','Islands');set('tMore','more','More');set('iX','x','');set('oX','x','');set('iDem','trash','');for(const b of document.querySelectorAll('[data-close]'))b.innerHTML=IC.x;set('bQuit','pause','');
   for(const b of document.querySelectorAll('[data-home]'))b.innerHTML=IC.back+'Back';
 }
-const TABS={shop:{list:'shopList',tabs:[['Parks',['Parks']],['Land',['New land']],['Landmarks',['Landmarks']],['Wonders',['Wonders']],['Services',['Services']],['Upgrades',['City upgrades']],['Skins',['Building skins']]]},
+const TABS={shop:{list:'shopList',tabs:[['Skins',['Building skins']],['Upgrades',['City upgrades']],['Land',['New land']]]},
  goals:{list:'goalList',tabs:[['Today',["Today","Citizen"]],['Trophies',['Trophies']],['Milestones',['Milestones']],['Sky',['Sky sightings']],['Sets',['Collection sets']],['Stats',['Your stats']]]}};
 const TABSEL={shop:0,goals:0};
 function tabify(key){
   const T0=TABS[key],el=$(T0.list),sel=TABSEL[key];let cur=-1;
-  for(const c of [...el.children]){if(c.tagName==='H3'){const tx=c.textContent;const ix=T0.tabs.findIndex(t=>t[1].some(p=>tx.startsWith(p)));if(ix>=0)cur=ix}c.hidden=cur!==sel}
+  for(const c of [...el.children]){if(c.tagName==='H3'){const tx=c.textContent;const ix=T0.tabs.findIndex(t=>t[1].some(p=>tx.startsWith(p)));cur=ix}c.hidden=cur!==sel}
   const bar=document.createElement('div');bar.className='tabs';
   T0.tabs.forEach((t,i)=>{const b=document.createElement('button');b.textContent=t[0];if(i===sel)b.className='on';b.addEventListener('click',e=>{e.stopPropagation();sfx.click();TABSEL[key]=i;el.scrollTop=0;key==='shop'?renderShop():renderGoals()});bar.appendChild(b)});
   el.prepend(bar);
@@ -999,11 +1023,11 @@ function tabify(key){
 const THC={};let THS=null;
 function thumb(ty){
   if(THC[ty])return THC[ty];
-  const big=isBig({type:ty}),sc=THS||(THS=document.createElement('canvas'));if(sc.width!==1260)sc.width=sc.height=1260;const g=sc.getContext('2d');g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.setLineDash([]);g.lineCap='butt';g.lineJoin='miter';g.clearRect(0,0,1260,1260);g.setTransform(3,0,0,3,0,0);
-  const old=cx,oO=OVL,oH=HITS,oR=ROT;cx=g;OVL=[];HITS=[];ROT=0;let top=0;const X=210,Y=330;
+  const big=isBig({type:ty})||ty.startsWith('land:'),sc=THS||(THS=document.createElement('canvas'));if(sc.width!==1260)sc.width=sc.height=1260;const g=sc.getContext('2d');g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.setLineDash([]);g.lineCap='butt';g.lineJoin='miter';g.clearRect(0,0,1260,1260);g.setTransform(3,0,0,3,0,0);
+  const old=cx,oO=OVL,oH=HITS,oR=ROT,oF=ROTF;cx=g;OVL=[];HITS=[];ROT=0;ROTF=0;let top=0;const X=210,Y=330;
   try{const hx=big?TWD*.98:TWD/2,hy=big?THD*.98:THD/2;g.fillStyle='#d8d0c8';diamond(X,Y,hx+3,hy+1.5);g.fill();g.fillStyle='#6cbf6a';diamond(X,Y,hx*.86,hy*.86);g.fill();
-    top=big?drawBig({type:ty,lv:5},X,Y,0):PK[ty]?drawPark(ty,X,Y,0,3):drawIsoService({type:ty},X,Y,0,3)}catch(e){}
-  cx=old;OVL=oO;HITS=oH;ROT=oR;
+    if(ty.startsWith('skin:')){const sk=ty.slice(5);top=drawIsoTower({id:'tz',p:0,z:'res',sk,ds:'downtown',h:7,pf:0,vl:1,f:Array.from({length:7},()=>[0,100])},X,Y,0,1,{})}else if(ty.startsWith('land:')){g.clearRect(0,0,420,420);const src={towers:[],svc:[],gn:3,land:[{type:ty.slice(5),bx:0,by:0}],up:{},th:'home'},M=isoMetrics(src),c0=tileC(M,0,0);g.save();g.translate(X-c0[0],Y-c0[1]-THD/2);try{drawCityBody(src,M,0,{})}finally{g.restore();TREE='tree'}top=Y-THD*2-8}else top=big?drawBig({type:ty,lv:5},X,Y,0):PK[ty]?drawPark(ty,X,Y,0,3):drawIsoService({type:ty},X,Y,0,3)}catch(e){}
+  cx=old;OVL=oO;HITS=oH;ROT=oR;ROTF=oF;
   const bot=Y+(big?THD:THD/2)+3,w=(big?TWD*2:TWD)+4,h=bot-Math.min(top,Y-20)+4,s2=Math.max(w,h);
   const t=document.createElement('canvas');t.width=t.height=168;const tg=t.getContext('2d');tg.imageSmoothingQuality='high';tg.drawImage(sc,(X-s2/2)*3,(bot-s2)*3,s2*3,s2*3,0,0,168,168);
   THC[ty]=t.toDataURL();t.width=t.height=0;return THC[ty];
@@ -1059,7 +1083,8 @@ let achQ=[],achT=0;
 function checkAch(){if(VISIT)return[];if(!S.ach||typeof S.ach!=='object')S.ach={};const out=[];for(const a of ACH){if(S.ach[a.id])continue;let ok=false;try{ok=a.ok()}catch(e){}if(ok){S.ach[a.id]=Date.now();S.coins+=25;out.push(a)}}
   {const l=cityLv();if(S.clv==null)S.clv=l;else if(l>S.clv){let rw=0;const un=[];for(let k=S.clv+1;k<=l;k++){rw+=k*20;un.push(...lvUnlocks(k))}S.clv=l;S.coins+=rw;save();if(has('build'))achQ.push({h:'City level up',n:'City level '+l,sub:'+'+rw+' coins'+(un.length?' · Unlocked: '+un.join(', '):'')})}}
   if(out.length)save();if(achQ.length&&!achT)achNext();return out}
-function achNext(){if(achQ.length&&mode==='city'&&!$('modeBar').hidden){achT=setTimeout(achNext,700);return}const a=achQ.shift();if(!a){achT=0;return}const el=$('ach');el.querySelector('small').textContent=a.h||'Trophy unlocked';el.querySelector('b').textContent=a.n;el.querySelector('span').textContent=a.sub||(a.d+' · +25 coins');el.classList.remove('on');void el.offsetWidth;el.classList.add('on');[784,988,1319].forEach((f,i)=>tone(f,.2,'triangle',.12,0,i*.08));buzz(25);coinsUI();achT=setTimeout(()=>{el.classList.remove('on');achT=setTimeout(achNext,350)},a.sub?2600:2200)}
+// while you stack, only sky sightings pop up. Everything else waits for the end of the run
+function achNext(){const pl=mode==='play',ix=pl?achQ.findIndex(q=>q.h==='New sighting'):0;if(achQ.length&&(ix<0||mode==='city'&&!$('modeBar').hidden)){achT=setTimeout(achNext,700);return}const a=achQ.splice(ix,1)[0];if(!a){achT=0;return}const el=$('ach');el.querySelector('small').textContent=a.h||'Trophy unlocked';el.querySelector('b').textContent=a.n;el.querySelector('span').textContent=a.sub||(a.d+' · +25 coins');el.classList.remove('on');void el.offsetWidth;el.classList.add('on');[784,988,1319].forEach((f,i)=>tone(f,.2,'triangle',.12,0,i*.08));buzz(25);coinsUI();achT=setTimeout(()=>{el.classList.remove('on');achT=setTimeout(achNext,350)},a.sub?2600:2200)}
 function addLand(src,type){
   for(let g=0;g<4;g++){let best=null,bd=-1e9;const c=(src.gn-2)/2;
     for(let by=0;by<src.gn;by+=3)for(let bx=0;bx<src.gn;bx+=3){if(src.land.some(L=>L.bx===bx&&L.by===by))continue;
@@ -1069,10 +1094,10 @@ function addLand(src,type){
     src.gn+=3}
 }
 const REQ={
- park:{l:'We would love a park nearby',ic:'🌳',z:['res','off'],hint:'Buy a park in the Shop and move it within 2 lots.',ok:(t,N)=>N.some(q=>isPark(q.type))},
+ park:{l:'We would love a park nearby',ic:'🌳',z:['res','off'],hint:'Add a park from the Build menu and move it within 2 lots.',ok:(t,N)=>N.some(q=>isPark(q.type))},
  shop:{l:'Somewhere to shop close by, please',ic:'🛍️',z:['res'],hint:'Set a nearby building to Shops, or move a shop within 2 lots.',ok:(t,N)=>N.some(q=>q.f&&q.z==='com')},
- bus:{l:'Can we get a bus stop?',ic:'🚌',z:['res','com','off'],hint:'Buy a bus stop in the Shop and move it within 2 lots.',ok:(t,N)=>N.some(q=>q.type==='bus'||q.type==='station')},
- school:{l:'Our kids need a school close by',ic:'🏫',z:['res'],hint:'Buy a school in the Shop and move it within 2 lots.',ok:(t,N)=>N.some(q=>q.type==='school')},
+ bus:{l:'Can we get a bus stop?',ic:'🚌',z:['res','com','off'],hint:'Add a bus stop from the Build menu and move it within 2 lots.',ok:(t,N)=>N.some(q=>q.type==='bus'||q.type==='station')},
+ school:{l:'Our kids need a school close by',ic:'🏫',z:['res'],hint:'Add a school from the Build menu and move it within 2 lots.',ok:(t,N)=>N.some(q=>q.type==='school')},
  homes:{l:'We need more customers living nearby',ic:'🏠',z:['com'],hint:'Move a Homes building within 2 lots.',ok:(t,N)=>N.some(q=>q.f&&q.z==='res')},
  quiet:{l:'The factories next door are too noisy',ic:'🔇',z:['res','off'],hint:'Move industry more than 2 lots away, or move this building.',ok:(t,N)=>!N.some(q=>q.f&&q.z==='ind')},
  tall:{l:'Make our building 3 floors taller',ic:'⬆️',z:['res','com','off','ind'],hint:'Use +1 floor or Raise tower below.',ok:(t,N,r)=>t.h>=r.h0+3}
@@ -1086,7 +1111,7 @@ function maybeReq(){
   while(S.req.length<3&&now-S.reqT>=gap&&tries<6){tries++;
     const cand=S.towers.filter(t=>Number.isInteger(t.gx)&&!S.req.some(r=>r.id===t.id));if(!cand.length)break;
     const t=cand[Math.floor(Math.random()*cand.length)],N=nbrs(S,t,t.gx,t.gy);
-    const ts=Object.keys(REQ).filter(k=>REQ[k].z.includes(t.z)&&(k==='tall'||!REQ[k].ok(t,N,{h0:t.h}))&&(k!=='quiet'||N.some(q=>q.f&&q.z==='ind')));
+    const ts=Object.keys(REQ).filter(k=>REQ[k].z.includes(t.z)&&!(k==='tall'&&t.wip)&&(k==='tall'||!REQ[k].ok(t,N,{h0:t.h}))&&(k!=='quiet'||N.some(q=>q.f&&q.z==='ind')));
     if(!ts.length)continue;const k=ts[Math.floor(Math.random()*ts.length)];
     S.req.push({id:t.id,t:k,r:40+Math.floor(Math.random()*6)*10,h0:t.h,at:now});S.reqT+=gap}
   if(S.req.length>=3)S.reqT=Math.max(S.reqT,now-gap);
@@ -1275,13 +1300,14 @@ function newRun(daily,ds,ext,chal,paid,iso){
   const r=mulberry(seed);
   G.pi=Math.floor(r()*PAL.length);
   G.ds=daily?DKD[seed%DKD.length]:(ds||S.dist);
-  G.sk=S.skin;G.ext=ext||null;G.k0=0;G.target=null;
+  G.sk=S.skin;G.ext=ext||null;G.k0=G.r0=0;G.lock=0;G.target=null;
+  if(G.fin){G.pi={home:0,beach:7,neon:4,snow:3,desert:2,jungle:5,volcano:6,sea:1,moon:7,sky:2}[G.fin];G.sk='classic'}
   if(ext){G.pi=ext.p;G.sk=ext.sk;G.ds=ext.ds}
   G.pat=Array.from({length:300},(_,i)=>({s:.9+r()*.25,l:r()<.5,w:r()*2-1,sp:i>=3&&r()<.13?['gold','wide','slow','gold'][Math.floor(r()*4)]:null}));G.slowN=0;G.bonus=0;G.jpHit=0;G.rec=false;G.menu=false;G.t0=performance.now();
   G.floors=[{x:-BW/2,w:BW}];G.debris=[];G.parts=[];G.texts=[];G.cam=0;G.combo=0;G.perf=0;G.maxC=0;G.rt=0;
   G.sky=[];G.skyT=2;
   G.fall=null;G.flash=0;G.land=0;G.shake=0;G.overT=-1;G.revived=false;G.paused=false;$('rev').classList.remove('on');
-  if(ext){for(const [l,w] of ext.f)G.floors.push({x:l/100*BW-BW/2,w:Math.max(2,w/100*BW)});G.k0=ext.f.length;G.cam=Math.max(0,G.floors.length*FH-H*.25)}
+  if(ext){for(const [l,w] of ext.f)G.floors.push({x:l/100*BW-BW/2,w:Math.max(2,w/100*BW)});G.k0=G.r0=ext.f.length;if(G.fin){const t=G.floors[G.floors.length-1];t.x=-BW/2;t.w=BW}G.cam=Math.max(0,G.floors.length*FH-H*.25)}
   G.boost=paid||{};G.revLeft=1;
   if(G.boost.lucky)luckyPat();
   if(G.boost.rebuild)G.revLeft=2;
@@ -1291,13 +1317,13 @@ function newRun(daily,ds,ext,chal,paid,iso){
   spawn();
   const D=DIST[G.ds];
   $('scL').textContent=G.fin?'of '+CH[G.fin].fin.f+' floors':'floors';$('mode').textContent=chal?CHAL[chal].n:G.fin?'Finale':ext?'Raising · '+D.n:G.iso?CH[isl()].n:daily?'Daily · '+D.n:D.n;
-  $('sc').textContent=String(G.floors.length-1-G.k0);$('combo').classList.remove('on');
+  $('sc').textContent=runN();if(G.fin)cpTag();$('combo').classList.remove('on');
   const h=$('hint');h.style.display='';
   h.textContent=!S.tut?'A crane swings each floor. Tap anywhere to drop it.':G.ds==='beach'?'Wind pushes falling floors. Tap to drop':G.ds==='neon'?'The crane drifts. Tap to drop':G.ds==='snow'?'Icy! Floors slide after landing. Tap to drop':G.ds==='desert'?'Heat haze! The floor fades in and out. Tap to drop':G.ds==='moon'?'Low gravity. Floors drift as they fall. Tap to drop':G.ds==='sea'?'Currents sway sinking floors. Tap to drop':G.ds==='jungle'?'Vines tug the crane. Watch its speed change. Tap to drop':G.ds==='volcano'?'Tremors knock floors sideways. Tap to drop':G.ds==='sky'?'Gusts push one way, then the other. Tap to drop':'Tap anywhere to drop';
   if(!iso)setQuit();show('hud');mode='play';
 }
 function spawn(){
-  const k=G.floors.length-1,f=G.pat[k%G.pat.length],kk=Math.max(0,k-G.k0*.7);
+  const k=G.floors.length-1,f=G.pat[k%G.pat.length],kk=G.fin?k:Math.max(0,k-G.k0*.7);
   G.mov={w:G.floors[k].w,ph:f.l?-Math.PI/2:Math.PI/2,spd:Math.min(3.1,1.7+.025*kk)*(G.fin?1.06:1)*f.s*(G.slowN>0?.6:1)*(G.boost&&G.boost.steady&&k<15?.75:1)*(G.chal==='speed'?1.3:1),sp:f.sp};
   G.mov.jp=!G.chal&&k>=4&&Math.random()<(G.boost&&G.boost.lucky?1/30:1/50);if(G.mov.jp)G.mov.sp=null;
   if(G.slowN>0)G.slowN--;
@@ -1321,6 +1347,7 @@ function drop(){
   $('hint').style.display='none';
 }
 function resolve(){
+  for(const t of G.texts)t.life=Math.min(t.life,.22);
   const f=G.fall,top=G.floors[G.floors.length-1];G.fall=null;
   const l=f.x,r=l+f.w,pl=top.x,pr=top.x+top.w,ov=Math.min(r,pr)-Math.max(l,pl);
   const tol=Math.max(4,FH*.17),y=topY();
@@ -1354,16 +1381,32 @@ function resolve(){
   sfx.land();G.land=1;
   for(let k=0;k<10;k++){const sd=k%2?1:-1;G.parts.push({x:(sd>0?nx+nw:nx)+sd*2,y:y+FH*.1,vx:sd*(30+Math.random()*70),vy:10+Math.random()*30,life:.7+Math.random()*.3,c:'#f4ecff',g:.03,s:3+Math.random()*3})}
   G.floors.push({x:nx,w:nw});
-  const built=G.floors.length-1-G.k0;
-  if(built>0&&built%10===0){G.bonus+=5;G.banner={t:built+' floors!',sub:'+5 coins',life:1.6};[523,659,784,1047,1319].forEach((fq,i)=>tone(fq,.18,'triangle',.12,0,i*.06))}
-  if(!G.ext&&!G.rec&&S.best>0&&built===S.best+1){G.rec=true;G.banner={t:'New record!',sub:'Keep going',life:1.8};for(let i=0;i<30;i++)G.parts.push({x:(Math.random()-.5)*W,y:topY()+FH*2,vx:(Math.random()-.5)*200,vy:150+Math.random()*250,life:1.3,c:['#ffc145','#ff7b6b','#7ee0a1','#5aa9ff'][i%4]})}
+  const built=runN(),cp=G.fin&&built>=nextCP(G.k0,G.fin);
+  if(cp)lockStage();
+  else if(built>0&&built%10===0){G.bonus+=5;G.banner={t:built+' floors!',sub:'+5 coins',life:1.6};[523,659,784,1047,1319].forEach((fq,i)=>tone(fq,.18,'triangle',.12,0,i*.06))}
+  if(!G.ext&&!G.fin&&!G.rec&&S.best>0&&built===S.best+1){G.rec=true;G.banner={t:'New record!',sub:'Keep going',life:1.8};for(let i=0;i<30;i++)G.parts.push({x:(Math.random()-.5)*W,y:topY()+FH*2,vx:(Math.random()-.5)*200,vy:150+Math.random()*250,life:1.3,c:['#ffc145','#ff7b6b','#7ee0a1','#5aa9ff'][i%4]})}
   if(f.jpRes===1){G.banner={t:'JACKPOT!',sub:'+100 coins',life:2.2};sfx.coin()}
-  $('sc').textContent=G.floors.length-1-G.k0;
+  $('sc').textContent=built;
   if(!S.tut){const n=G.floors.length-1,tip={1:'Nice! Any overhang gets sliced off, so the next floor is narrower.',3:'Drop it exactly on top for a Perfect. Perfects in a row build a combo and widen the floor again.',6:'Keep going. The tower ends when a floor misses completely.',9:''}[n];
     if(tip!==undefined&&!G.ext){const h=$('hint');h.textContent=tip;h.style.display=tip?'':'none'}}
   if(G.chal==='precision'&&G.accN>=10){G.overT=0;G.mov=null;return}
   if(G.fin&&built>=CH[G.fin].fin.f){G.finWon=1;G.overT=0;G.mov=null;G.banner={t:'Finale complete!',sub:CH[G.fin].fin.n,life:2};sfx.done();buzz([30,40,30,40,60]);for(let i=0;i<50;i++)G.parts.push({x:(Math.random()-.5)*BW*1.6,y:topY()+FH*2,vx:(Math.random()-.5)*320,vy:160+Math.random()*300,life:1.4,c:['#ffc145','#ff7b6b','#7ee0a1','#5aa9ff'][i%4]});return}
   spawn();
+}
+// floors on the counter: a finale counts the whole tower, a raise only what you add
+const runN=()=>G.floors.length-1-(G.fin?0:G.k0);
+const cpTag=()=>{const c=$('ctag');c.hidden=false;c.textContent='Checkpoint '+nextCP(G.floors.length-1,G.fin)};
+const packF=a=>a.map(f=>[Math.round((f.x+BW/2)/BW*1000)/10,Math.max(1,Math.round(f.w/BW*1000)/10)]);
+// a checkpoint puts the tower in the city straight away, so nothing that happens next can lose it
+function lockStage(){
+  const n=G.floors.length-1,c=CH[G.fin].fin,top=G.floors[n],won=n>=c.f;accrue();
+  if(!won){top.x=-BW/2;top.w=BW}
+  if(G.ext){G.ext.f=packF(G.floors.slice(1));G.ext.h=n}
+  else{const t={id:'t'+Date.now().toString(36)+Math.floor(Math.random()*1e6).toString(36),at:Date.now(),d:dayKey(),h:n,p:G.pi,f:packF(G.floors.slice(1)),daily:false,pf:0,ds:G.ds,sk:G.sk,z:G.z,wip:G.fin};
+    if(G.target){t.gx=G.target.gx;t.gy=G.target.gy}
+    S.towers.push(t);placeAll(S);S.st.towers++;G.ext=t;G.target=null;if(STK)STK.ext=t}
+  G.k0=n;G.lock=1;G.bonus+=5;save();
+  if(!won){G.banner={t:n+' floors locked in!',sub:(c.f-n)+' to go',life:2};cpTag();for(let i=0;i<34;i++)G.parts.push({x:(Math.random()-.5)*BW*1.4,y:topY()+FH,vx:(Math.random()-.5)*280,vy:140+Math.random()*260,life:1.2,c:i%2?'#ffd36b':'#fff6c8'});[523,659,784,1047,1319].forEach((q,i)=>tone(q,.2,'triangle',.13,0,i*.07));buzz([20,30,40])}
 }
 function offerRebuild(){
   G.paused=true;
@@ -1385,18 +1428,20 @@ const dailyLeft=(d=dayKey())=>Math.max(0,3-(S.dtry&&S.dtry.d===d?S.dtry.n|0:0));
 function finishRun(){
   if(G.chal)return finishChal();
   $('oNote').hidden=false;
-  const n=G.floors.length-1-G.k0;S.runs++;
+  const n=G.floors.length-1-G.r0;S.runs++;
+  const tot=G.floors.length-1,hadIsl=G.fin&&prog(G.fin).done;if(G.fin&&!G.finWon)G.floors.length=G.k0+1;
   const isDaily=G.mode==='daily';
   accrue();
   let tower=null;
-  if(G.ext){if(n>=1){const t=G.ext;t.f=t.f.concat(G.floors.slice(1+G.k0).map(f=>[Math.round((f.x+BW/2)/BW*1000)/10,Math.max(1,Math.round(f.w/BW*1000)/10)])).slice(0,200);t.h=t.f.length;t.pf+=G.perf}}
+  if(G.fin){const t=G.ext;if(t){t.pf+=G.perf;if(G.finWon){t.fin=G.fin;t.wip=undefined}}}
+  else if(G.ext){if(n>=1){const t=G.ext;t.f=t.f.concat(G.floors.slice(1+G.k0).map(f=>[Math.round((f.x+BW/2)/BW*1000)/10,Math.max(1,Math.round(f.w/BW*1000)/10)])).slice(0,200);t.h=t.f.length;t.pf+=G.perf}}
   else if(n>=1){
     tower={id:'t'+Date.now().toString(36)+Math.floor(Math.random()*1e6).toString(36),at:Date.now(),d:dayKey(),h:n,p:G.pi,
-      f:G.floors.slice(1).map(f=>[Math.round((f.x+BW/2)/BW*1000)/10,Math.max(1,Math.round(f.w/BW*1000)/10)]),daily:isDaily,pf:G.perf,ds:G.ds,sk:G.sk,z:G.z,fin:G.finWon?G.fin:undefined};
+      f:G.floors.slice(1).map(f=>[Math.round((f.x+BW/2)/BW*1000)/10,Math.max(1,Math.round(f.w/BW*1000)/10)]),daily:isDaily,pf:G.perf,ds:G.ds,sk:G.sk,z:G.z};
     if(G.target&&!lotsOf(S).some(o=>tilesOf(o).some(([p,q])=>p===G.target.gx&&q===G.target.gy))){tower.gx=G.target.gx;tower.gy=G.target.gy}
     G.target=null;S.towers.push(tower);placeAll(S);
   }
-  const prevBest=S.best;S.best=Math.max(S.best,G.ext?G.ext.h:n);S.bestCombo=Math.max(S.bestCombo,G.maxC);
+  const prevBest=S.best;S.best=Math.max(S.best,G.ext&&!G.fin?G.ext.h:n);S.bestCombo=Math.max(S.bestCombo,G.maxC);
   let todayBest=0;
   if(isDaily){todayBest=Math.max(S.daily[G.dk]|0,n);S.daily[G.dk]=todayBest}
   // coins
@@ -1406,7 +1451,7 @@ function finishRun(){
   const xnotes=runExtras(n,G.perf),fe0=S.nu?FEAT.find(f=>!has(f[0])):null;
   if(n>=1)chapRun(n);
   {const hr=new Date().getHours();if(n>=1&&(hr>=22||hr<5))S.st.night=1}
-  S.st.runs++;S.st.perf+=G.perf;S.st.floors+=Math.max(0,n);if(!G.ext&&n>=1)S.st.towers++;S.st.time+=Math.round((performance.now()-G.t0)/1000);
+  S.st.runs++;S.st.perf+=G.perf;S.st.floors+=Math.max(0,n);if(tower)S.st.towers++;S.st.time+=Math.round((performance.now()-G.t0)/1000);
   // missions
   const notes=[];
   for(const m of missions()){
@@ -1424,25 +1469,26 @@ function finishRun(){
   save();
   if(fe0&&has(fe0[0]))NEWF=fe0;
   const fin=G.fin&&CH[G.fin],nxI=G.finWon?CHAP[fin.i+1]:null;
-  $('oTitle').textContent=G.finWon?fin.n+' complete!':fin?'So close to the finale':G.ext?(n>=1?'Tower raised!':'Nothing added'):!isDaily&&n>prevBest&&prevBest>0?'New record!':n>=20?'What a skyscraper!':n>=10?'Tower topped out':n>=1?'Built it':'The floor slipped!';
-  $('oFloors').textContent=n;$('oUnit').textContent=n===1?'floor':'floors';
+  $('oTitle').textContent=G.finWon?fin.fin.n+' complete!':fin?(G.lock?G.k0+' of '+fin.fin.f+' floors done':nextCP(G.k0,G.fin)-tot<=3?'So close!':'The top came down'):G.ext?(n>=1?'Tower raised!':'Nothing added'):!isDaily&&n>prevBest&&prevBest>0?'New record!':n>=20?'What a skyscraper!':n>=10?'Tower topped out':n>=1?'Built it':'The floor slipped!';
+  {const q=G.finWon?tot:n;$('oFloors').textContent=q;$('oUnit').textContent=q===1?'floor':'floors'}
   $('oPerf').textContent=G.perf;$('oCombo').textContent=G.maxC;
   $('oBest').textContent=isDaily?todayBest:S.best;$('oBestL').textContent=isDaily?'best today':'your best';
   countUp($('oCoins'),earned+(G.finWon?fin.fin.c:0),dbl||(G.boost&&G.boost.double)?' coins x2':' coins');
   const lines=[];
-  if(G.ext)lines.push(n>=1?towerName(G.ext)+' grew by '+n+(n===1?' floor':' floors')+' and is now '+G.ext.h+' floors tall.':'No floors added this time.');
+  if(fin)lines.push(G.finWon?fin.fin.n+' stands '+G.ext.h+' floors tall in your city.':G.k0?fin.fin.n+' is '+G.k0+' floors tall. Floors above the last checkpoint came down.':'The finale starts again from the ground.');
+  else if(G.ext)lines.push(n>=1?towerName(G.ext)+' grew by '+n+(n===1?' floor':' floors')+' and is now '+G.ext.h+' floors tall.':'No floors added this time.');
   else if(tower)lines.push('Added to your city as '+towerName(tower)+'.'+(has('zones')?' You can change what it is used for above.':''));
   else lines.push('Nothing built this time. Line up the first floor and tap.');
   if(!S.tut&&tower){S.tut=2;save()}
   if(n>=1&&(pay>1||db)){const x=[];if(pay>1)x.push('x'+pay.toFixed(2).replace(/\.?0+$/,'')+' for your city level');if(db)x.push('+'+Math.round(db*100)+'% for '+DIST[G.ds].n);lines.push('Floor and perfect coins: '+x.join(', ')+'.')}
   if(isDaily){const l=dailyLeft(G.dk);lines.push(l?l+(l===1?' try':' tries')+' left today with double coins.':'No double coins left today. You can still play for your best score.')}
   lines.push(...(has('goals')?notes:[]));
-  const nm=G.finWon?(nxI?nxI.n+' is open. All income +'+Math.round(CHB*100)+'% forever.':'You finished every island. All income +'+Math.round(CHB*100)+'% forever.'):fin?'The finale needs '+fin.fin.f+' floors. '+(n?'This tower still joins your city.':''):has('goals')||!S.nu?nearMiss(n,prevBest,isDaily):'';
+  const nm=G.finWon?(hadIsl?'Now at its full height.':nxI?nxI.n+' is open. All income +'+Math.round(CHB*100)+'% forever.':'You finished every island. All income +'+Math.round(CHB*100)+'% forever.'):fin?(G.k0?'Your first '+G.k0+' floors are safe. ':'')+'Reach floor '+nextCP(G.k0,G.fin)+' to '+(nextCP(G.k0,G.fin)===fin.fin.f?'finish it.':'lock in the next stage.'):has('goals')||!S.nu?nearMiss(n,prevBest,isDaily):'';
   $('oNm').textContent=nm;$('oNm').hidden=!nm;
   const nb=$('oNote');nb.textContent='';for(const t of lines){const d=document.createElement('div');d.textContent=t;nb.appendChild(d)}
-  petReact(G.jpHit?'jp':!G.ext&&n>prevBest&&prevBest>0?'rec':nm&&!G.finWon?'close':n>=20?'big':n<3?'low':'ok');
-  $('oCopy').hidden=!isDaily;G.lastTower=tower;zoneRow($('oZone'),has('zones')?G.ext||tower:null);$('oPlace').hidden=!tower||!has('build');
-  $('oAgain').className='pri'+(nm&&!G.finWon?' pulse':'');$('oAgain').textContent=G.finWon?(nxI?'Sail to '+nxI.n:'Back to the city'):G.ext?'Raise it again':fin?'Try the finale again':'One more go!';
+  petReact(G.jpHit?'jp':!G.ext&&!G.fin&&n>prevBest&&prevBest>0?'rec':nm&&!G.finWon?'close':n>=20?'big':n<3?'low':'ok');
+  $('oCopy').hidden=!isDaily;G.lastTower=tower;zoneRow($('oZone'),has('zones')&&!G.fin?G.ext||tower:null);$('oPlace').hidden=!tower||!has('build');
+  $('oAgain').className='pri'+(nm&&!G.finWon?' pulse':'');$('oAgain').textContent=G.finWon?(nxI?'Sail to '+nxI.n:'Back to the city'):fin?(G.k0?'Keep building':'Try the finale again'):G.ext?'Raise it again':'One more go!';
   G.lastShare='Stack the City daily '+G.dk+' ('+DIST[G.ds].n+'): '+n+' floors, '+G.perf+' perfect drops, best combo '+G.maxC+'.';
   if(n>=1&&!G.finWon)sfx.done();
   endCard(false);mode='over';NEWT=G.ext||tower;
@@ -1451,7 +1497,7 @@ function finishRun(){
 }
 function endCard(open){$('oSc').hidden=!open;$('oMore').textContent=open?'Hide details':'Details'}
 const ZT={com:['Market','Shops','Mall','Plaza','Mega Mall'],off:['Office','Offices','Office Tower','Business Tower','HQ'],ind:['Workshop','Factory','Works','Industrial Park','Industrial Complex']};
-const towerName=t=>{const pre=t.sk==='classic'?PAL[t.p].n:SKIN[t.sk].n;if(t.z==='res'||!ZT[t.z])return pre+' '+tierOf(t.h);const i=t.h>=35?4:t.h>=20?3:t.h>=10?2:t.h>=5?1:0;return pre+' '+ZT[t.z][i]};
+const towerName=t=>{const q=t.fin||t.wip;if(q&&CH[q])return CH[q].fin.n;const pre=t.sk==='classic'?PAL[t.p].n:SKIN[t.sk].n;if(t.z==='res'||!ZT[t.z])return pre+' '+tierOf(t.h);const i=t.h>=35?4:t.h>=20?3:t.h>=10?2:t.h>=5?1:0;return pre+' '+ZT[t.z][i]};
 
 function update(dt){
   if(mode!=='play'&&mode!=='over')return;
@@ -1796,7 +1842,7 @@ function isoLobby(t,X,Y,dk){
   else{B(Tr);W0(0,.1,.9,.15,.65,P);W0(1,.1,.35,.15,.65,P);W0(1,.65,.9,.15,.65,P);cx.fillStyle=night?'#ffe9a8':tn('#fff3d6',0,dk);cx.fill(P);const D=new Path2D();W0(1,.42,.58,0,.7,D);cx.fillStyle='#3a2a55';cx.fill(D)}
 }
 const depthOf=w=>TD*(.5+.5*w/100);
-function towerCols(t){const p=PAL[t.p],sk=SKIN[t.sk]||SKIN.classic;let F=sk.f||p.f,Tr=sk.t||p.t,Wl=sk.w||p.w;if(t.z==='off'){F='#3a4d6b';Tr='#2a364c';Wl='#bfe6ff'}else if(t.z==='ind'){F='#938679';Tr='#5f554f';Wl='#ffd36b'}return{F,Tr,Wl}}
+function towerCols(t){const p=PAL[t.p],sk=SKIN[t.sk]||SKIN.classic;let F=sk.f||p.f,Tr=sk.t||p.t,Wl=sk.w||p.w;if(t.fin||t.wip)return{F,Tr,Wl};if(t.z==='off'){F='#3a4d6b';Tr='#2a364c';Wl='#bfe6ff'}else if(t.z==='ind'){F='#938679';Tr='#5f554f';Wl='#ffd36b'}return{F,Tr,Wl}}
 // one floor of a tower. hi adds the skin details you can only see up close, while stacking
 function isoFloor(t,X,Y,l,w,z0,j,C,lit,dkp,topOn,night,i,hi){
   const z=t.z,p=TD*w/100,q=depthOf(w),c=((l+w/2)-50)/100*TD*2,U=prismF().U,Xj=X+U[0]*c,Yj=Y+U[1]*c,z1=z0+FH1;
@@ -1827,15 +1873,17 @@ function drawIsoTower(t,X,Y,dk,i,up){
   const R=isoFloors(t,X,Y,dk,i,0,false);
   let top=R.top;const tx=R.x,ty=R.y,thx=R.hx,thy=R.hx/2;
   // roof features
-  if(z==='ind'){cx.fillStyle=tn('#6b6059',.1,dk);for(let k=0;k<3;k++){const u=(k+.5)/3-.5;cx.beginPath();cx.moveTo(tx+u*thx*1.6-thx*.25,ty+u*thy*1.6+thy*.1);cx.lineTo(tx+u*thx*1.6,ty+u*thy*1.6-4);cx.lineTo(tx+u*thx*1.6+thx*.25,ty+u*thy*1.6+thy*.1);cx.fill()}
+  if(z==='ind'&&!t.fin&&!t.wip){cx.fillStyle=tn('#6b6059',.1,dk);for(let k=0;k<3;k++){const u=(k+.5)/3-.5;cx.beginPath();cx.moveTo(tx+u*thx*1.6-thx*.25,ty+u*thy*1.6+thy*.1);cx.lineTo(tx+u*thx*1.6,ty+u*thy*1.6-4);cx.lineTo(tx+u*thx*1.6+thx*.25,ty+u*thy*1.6+thy*.1);cx.fill()}
     cx.fillStyle=tn('#7a6a8a',0,dk);cx.fillRect(tx+thx*.35,ty-12,3,12);OVL.push({k:'smoke',x:tx+thx*.35+1.5,y:ty-13,ph:i*.13})}
-  if(z==='com'){cx.fillStyle=tn('#4a3d6e',0,dk);cx.fillRect(tx-thx*.4,ty-9,1,8);cx.fillRect(tx+thx*.1,ty-6,1,6);OVL.push({k:'sign',x:tx-thx*.45,y:ty-13,w:thx*.6,i})}
+  if(z==='com'&&!t.fin&&!t.wip){cx.fillStyle=tn('#4a3d6e',0,dk);cx.fillRect(tx-thx*.4,ty-9,1,8);cx.fillRect(tx+thx*.1,ty-6,1,6);OVL.push({k:'sign',x:tx-thx*.45,y:ty-13,w:thx*.6,i})}
   const lv=towerLv(t);
   if(lv>=2){const wx=tx+thx*.42,wy=ty-thy*.05;cx.fillStyle=tn('#8a6a4a',0,dk);cx.fillRect(wx-2.2,wy-3,1,3);cx.fillRect(wx+1.2,wy-3,1,3);cx.fillStyle=tn('#a8805a',0,dk);cx.fillRect(wx-2.8,wy-8,5.6,5);cx.fillStyle=tn('#6b4f36',0,dk);cx.beginPath();cx.moveTo(wx-3.2,wy-8);cx.lineTo(wx,wy-10.5);cx.lineTo(wx+3.2,wy-8);cx.fill()}
   if(lv>=3){cx.fillStyle=tn('#4caf6e',0,dk);diamond(tx-thx*.38,ty+thy*.0,thx*.36,thy*.36);cx.fill();isoTree(tx-thx*.48,ty+thy*.05,.55,dk);isoTree(tx-thx*.28,ty-thy*.12,.45,dk)}
   if(lv>=4){const hx=tx+thx*.05,hy=ty+thy*.42;cx.fillStyle=tn('#3a3a4a',0,dk);diamond(hx,hy,thx*.34,thy*.34);cx.fill();cx.strokeStyle=dk>.5?'#ffe066':'#ffffff';cx.lineWidth=.7;cx.beginPath();cx.ellipse(hx,hy,thx*.22,thy*.22,0,0,7);cx.stroke();cx.fillStyle=cx.strokeStyle;cx.font='700 '+Math.max(4,thy*.3)+'px Fredoka, sans-serif';cx.textAlign='center';cx.fillText('H',hx,hy+thy*.1)}
   if(lv>=5){cx.strokeStyle='#ffd36b';cx.lineWidth=1.2;diamond(tx,ty,thx,thy);cx.stroke();OVL.push({k:'blink',x:tx-thx,y:ty,ph:i+.5});OVL.push({k:'blink',x:tx+thx,y:ty,ph:i+.25})}
   if(t.ds==='neon'){cx.strokeStyle='#21f0ff';cx.lineWidth=.8;prismTop(tx,ty,R.p,R.q);cx.stroke()}
+  if(t.fin||t.wip)goldBands(t,X,Y,dk);
+  if(t.wip)return drawSite(tx,ty,Math.max(7,thx),dk,i);
   if(t.fin)return drawCrown(t.fin,tx,ty,Math.max(7,thx),dk,i);
   let ah=0;
   if(t.h>=35){cx.fillStyle=tn('#ffd36b',0,dk);cx.beginPath();cx.moveTo(tx-thx*.5,ty);cx.lineTo(tx,ty-28);cx.lineTo(tx+thx*.5,ty);cx.fill();ah=44}
@@ -1847,6 +1895,15 @@ function drawIsoTower(t,X,Y,dk,i,up){
   if(t.daily){cx.fillStyle='#fff';cx.fillRect(tx+thx*.5,ty-12,1,12);cx.fillStyle='#ffc145';cx.beginPath();cx.moveTo(tx+thx*.5+1,ty-12);cx.lineTo(tx+thx*.5+8,ty-9.5);cx.lineTo(tx+thx*.5+1,ty-7);cx.fill()}
   return top-ah;
 }
+// finales wear a gold band at every checkpoint
+function goldBands(t,X,Y,dk,ok){const U=prismF().U;cx.strokeStyle=tn('#ffd36b',0,dk*.4);cx.lineWidth=1.1;cx.lineJoin='round';cx.beginPath();
+  for(let j=CPF;j<=t.f.length;j+=CPF){const z=LH0+j*FH1;if(ok&&!ok(z))continue;const[l,w]=t.f[j-1],c=((l+w/2)-50)/100*TD*2,x=X+U[0]*c,y=Y+U[1]*c-z+.6,p=TD*w/100,q=depthOf(w);
+    for(const f of PFC.F){const a=prC(x,y,p,q,f.a),b=prC(x,y,p,q,f.b);cx.moveTo(a[0],a[1]);cx.lineTo(b[0],b[1])}}
+  cx.stroke()}
+// an unfinished finale: bare columns and a small crane waiting for the next stage
+function drawSite(x,y,r,dk,i){const d=dk*.4,q=r/2;cx.fillStyle=tn('#b9ab9a',0,d);for(const [a,b] of [[0,-.7],[-.7,0],[.7,0],[0,.7]])cx.fillRect(x+a*r-.7,y+b*q-6,1.4,6);
+  cx.strokeStyle=tn('#ffc145',0,d);cx.lineWidth=1.3;cx.beginPath();const mx=x-r*.25,my=y-q*.2;cx.moveTo(mx,my);cx.lineTo(mx,my-27);cx.moveTo(mx-7,my-23);cx.lineTo(mx+17,my-23);cx.moveTo(mx-7,my-23);cx.lineTo(mx,my-27);cx.lineTo(mx+17,my-23);cx.stroke();
+  cx.fillStyle=tn('#4a3d6e',0,d);cx.fillRect(mx-8,my-23,4,3.4);cx.strokeStyle=tn('#2a2049',0,d);cx.lineWidth=.5;cx.beginPath();cx.moveTo(mx+13,my-23);cx.lineTo(mx+13,my-13);cx.stroke();cx.fillStyle=tn('#ff7b6b',0,d);cx.fillRect(mx+10,my-13,6,3);OVL.push({k:'blink',x:mx,y:my-27,ph:i});return my-30}
 // the crown a tower wins when it finishes an island. r is half its roof width; returns the highest point
 function drawCrown(k,x,y,r,dk,i){
   const d2=dk*.4,rr=r/2;
@@ -1993,7 +2050,7 @@ function drawBig(o,X,Y,dk){
   return Y;
 }
 let CC=null,CCkey='',CCz=0,CCM=null;
-function citySig(src){return isl()+(src.th||'')+ROT+'|'+src.gn+'|'+JSON.stringify(src.land||[])+'|'+(src===VISIT?'v':'s')+'|'+Math.round(CITYD.dark*4)+'|'+JSON.stringify(src.up||{})+'|'+src.towers.map(t=>t.gx+','+t.gy+t.z+t.sk+t.h+'L'+towerLv(t)+(t.fin||'')).join(';')+'|'+(src.svc||[]).map(v=>v.type+v.gx+','+v.gy+'l'+(v.lv|0)).join(';')}
+function citySig(src){return isl()+(src.th||'')+ROT+'|'+src.gn+'|'+JSON.stringify(src.land||[])+'|'+(src===VISIT?'v':'s')+'|'+Math.round(CITYD.dark*4)+'|'+JSON.stringify(src.up||{})+'|'+src.towers.map(t=>t.gx+','+t.gy+t.z+t.sk+t.h+'L'+towerLv(t)+(t.fin||t.wip||'')).join(';')+'|'+(src.svc||[]).map(v=>v.type+v.gx+','+v.gy+'l'+(v.lv|0)).join(';')}
 function L0x(src,x){return x-x%3}function L0y(src,y){return y-y%3}
 function buildCache(src,z){
   const M=isoMetrics(src),dk=CITYD.dark,up=src.up||{};
@@ -2213,12 +2270,12 @@ function lotAt(gx,gy){const M=isoMetrics(SRC());return tileC(M,gx,gy)}
 function freeLot(){const used=new Set(lotsOf(S).flatMap(o=>tilesOf(o).map(t=>t.join()))),p=freeTile(S,used);return{gx:p[0],gy:p[1]}}
 function needZone(){const E=econ(S);if(!E.f.res)return'res';const off=E.f.off<=E.f.ind?'off':'ind',n=[['res',E.jobs?clamp((E.jobs-E.pop)/E.jobs,0,1):0],['com',1-E.shops],[off,1-E.work]].sort((a,b)=>b[1]-a[1])[0];return n[1]>.05?n[0]:'res'}
 function startStack(t,o={}){
-  const ext=o.ext||null;closeSheets();exitModes();$('info').classList.remove('on');sel=null;NEWT=null;
+  const ext=o.ext||null;closeSheets();exitModes();$('ach').classList.remove('on');$('info').classList.remove('on');sel=null;NEWT=null;
   if(!ext&&!t)t=freeLot();const p=ext?{gx:ext.gx,gy:ext.gy}:t;
   const here=isl(),ds=ext?ext.ds:here!=='home'?here:S.dists.includes(S.dist)?S.dist:'downtown';
   newRun(false,ds,ext,null,o.paid||{},{fin:o.fin||null,z:ext?ext.z:o.z||(has('zones')?needZone():'res')});
   const[X,Y]=(syncCam(),lotAt(p.gx,p.gy));STK={X,Y,gx:p.gx,gy:p.gy,bg:null,y0:performance.now(),ext};G.target=ext?null:p;
-  G.prep=!ext&&!o.paid&&has('zones');$('prep').hidden=!G.prep;$('hud').classList.toggle('prepon',G.prep);if(G.prep)renderPrep();setQuit();
+  G.prep=(!ext||!!G.fin)&&!o.paid&&has(ext?'boosts':'zones');$('prep').hidden=!G.prep;$('hud').classList.toggle('prepon',G.prep);if(G.prep)renderPrep();setQuit();
   const tg=stkTarget();stkBG(tg);camTo(tg,o.quick?620:820);tone(196,.5,'triangle',.07,60);
 }
 // everything behind the lot, drawn once for the area around the camera. Buildings in front step aside so the crane stays visible
@@ -2230,7 +2287,7 @@ function stkBG(tg){
   g.setTransform(s,0,0,s,-x0*s,-y0*s);cx=g;HITS=[];OVL=[];CULL={no:STK.ext,skip:(o,X,dd)=>o===STK.ext&&!!o||X<x0-TWD||X>x1+TWD||(dd>=d&&Math.abs(X-STK.X)<TWD*2.2)};
   try{drawCityBody(S,M,CITYD.dark,S.up||{})}finally{cx=old;HITS=oH;OVL=oO;CULL=null;TREE='tree'}
   // haze pushes the rest of the city back
-  g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-atop';g.globalAlpha=.36;g.fillStyle=CITYD.dark>.5?'#1a1c4a':CITYD.sky[2];g.fillRect(0,0,c.width,c.height);g.globalAlpha=1;g.globalCompositeOperation='source-over';
+  g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-atop';g.globalAlpha=.36;g.fillStyle=CITYD.dark>.3?'#23265c':CITYD.dark>0?mix(CITYD.sky[2].startsWith('#')?CITYD.sky[2]:'#a3cff3','#23265c',CITYD.dark/.3):CITYD.sky[2];g.fillRect(0,0,c.width,c.height);g.globalAlpha=1;g.globalCompositeOperation='source-over';
   STK.bg={c,x0,y0,w:x1-x0,h:y1-y0}
 }
 const axis=()=>{const U=prismF().U;return[U[0]*TD*2/BW,U[1]*TD*2/BW]};
@@ -2252,7 +2309,7 @@ function drawStack(){
   cx.fillStyle=tn(themeOf(S).pv,0,dk);diamond(X,Y,TWD/2,THD/2);cx.fill();cx.fillStyle=tn(ZONE[G.z].c,.2,dk);diamond(X,Y,TWD*.42,THD*.42);cx.fill();
   cx.fillStyle='rgba(15,10,40,.2)';diamond(X+2,Y+1,TWD*.4,THD*.4);cx.fill();
   cx.restore();skyDraw();cx.save();if(sh)cx.translate((Math.random()-.5)*sh,(Math.random()-.5)*sh);cx.translate(W/2-CAM.x*z,cy-CAM.y*z);cx.scale(z,z);cx.globalAlpha=al;
-  const t={p:G.pi,sk:G.sk,ds:G.ds,z:G.z,f:G.floors.slice(1).map(f=>[pct(f.x),f.w/BW*100])},n=t.f.length;
+  const t={p:G.pi,sk:G.sk,ds:G.ds,z:G.z,wip:G.fin,f:G.floors.slice(1).map(f=>[pct(f.x),f.w/BW*100])},n=t.f.length;
   const C=floorCols(t,dk,true),night=CITYD.dark>.5,one=(l,w,zz,j,Xo=0,Yo=0)=>{const a=new Path2D(),b=new Path2D(),r=isoFloor(t,X+Xo,Y+Yo,l,w,zz,j,C,a,b,true,night,3,true),gl=night?'rgba(24,16,56,.72)':tn(C.Wl,-.2,dk);cx.fillStyle=night?C.Wl:gl;cx.fill(a);cx.fillStyle=gl;cx.fill(b);return r};
   const behind=d=>(d.x+d.w/2-G.floors[G.floors.length-1].x-G.floors[G.floors.length-1].w/2)*U[1]<0;
   const deb=d=>{const zz=zAt(d.y);if(!vis(zz))return;cx.globalAlpha=al*clamp(1+(zz-zTop()+FH1*10)/(FH1*10),0,1);one(pct(d.x),Math.max(1,d.w/BW*100),zz,d.s);cx.globalAlpha=al};
@@ -2262,10 +2319,11 @@ function drawStack(){
   const from=Math.max(0,Math.floor((Y-(CAM.y+(H-cy)/z)-LH0)/FH1)-6);
   // best-height ring, back half behind the tower. Lines are dark on the bright islands
   const pale=isl()==='sky'||isl()==='snow',ln=a=>pale?'rgba(40,50,95,'+a+')':'rgba(255,255,255,'+a+')';
-  const bz=S.best>0&&!G.ext&&G.overT<0?LH0+S.best*FH1:0,ring=f=>{if(!bz||!vis(bz))return;cx.strokeStyle=G.rec?'rgba(126,224,161,.9)':ln(.75);cx.lineWidth=.5;cx.setLineDash([2.4,1.8]);cx.beginPath();const p=[[X-TWD*.46,Y-bz],[X,Y-bz-THD*.46],[X+TWD*.46,Y-bz],[X,Y-bz+THD*.46]];if(f){cx.moveTo(p[0][0],p[0][1]);cx.lineTo(p[3][0],p[3][1]);cx.lineTo(p[2][0],p[2][1])}else{cx.moveTo(p[0][0],p[0][1]);cx.lineTo(p[1][0],p[1][1]);cx.lineTo(p[2][0],p[2][1])}cx.stroke();cx.setLineDash([]);
-    if(f){cx.font='600 2.6px Fredoka, sans-serif';cx.textAlign='left';cx.fillStyle=ln(1);cx.fillText((G.rec?'Old best ':'Best ')+S.best,X+TWD*.3,Y-bz+THD*.3+3)}};
+  const bn=G.fin?nextCP(n,G.fin):G.ext?0:S.best,bz=bn>0&&G.overT<0?LH0+bn*FH1:0,ring=f=>{if(!bz||!vis(bz))return;cx.strokeStyle=G.rec?'rgba(126,224,161,.9)':ln(.75);cx.lineWidth=.5;cx.setLineDash([2.4,1.8]);cx.beginPath();const p=[[X-TWD*.46,Y-bz],[X,Y-bz-THD*.46],[X+TWD*.46,Y-bz],[X,Y-bz+THD*.46]];if(f){cx.moveTo(p[0][0],p[0][1]);cx.lineTo(p[3][0],p[3][1]);cx.lineTo(p[2][0],p[2][1])}else{cx.moveTo(p[0][0],p[0][1]);cx.lineTo(p[1][0],p[1][1]);cx.lineTo(p[2][0],p[2][1])}cx.stroke();cx.setLineDash([]);
+    if(f){cx.font='600 2.8px Fredoka, sans-serif';cx.textAlign=U[1]>0?'right':'left';cx.fillStyle=ln(1);cx.fillText((G.fin?(bn>=CH[G.fin].fin.f?'Finish ':'Checkpoint '):G.rec?'Old best ':'Best ')+bn,X+(U[1]>0?-1:1)*TWD*.27,Y-bz+THD*.32+3)}};
   ring(0);
   if(n)isoFloors(t,X,Y,dk,3,Math.min(from,n-1),true);
+  if(n&&G.fin)goldBands(t,X,Y,dk,vis);
   const top=G.floors[G.floors.length-1],tl=n?t.f[n-1]:[0,100],tc=((tl[0]+tl[1]/2)-50)/100*TD*2,tp=TD*tl[1]/100,tq=n?depthOf(tl[1]):TD,Tx=X+U[0]*tc,Ty=Y+U[1]*tc-zTop();
   if(!n){cx.fillStyle=tn(C.t.startsWith('rgb')?'#e8dcc8':C.t,0,dk);prismTop(X,Y-LH0,TD,TD);cx.fill()}
   if(G.flash>0){cx.fillStyle='rgba(255,255,255,'+G.flash*.75+')';prismTop(Tx,Ty,tp,tq);cx.fill();cx.strokeStyle='rgba(255,240,180,'+G.flash+')';cx.lineWidth=.8;const g=(1-G.flash)*.2;prismTop(Tx,Ty,tp+g,tq+g);cx.stroke()}
@@ -2317,8 +2375,8 @@ function payBoosts(){
   return false}
 const setQuit=()=>{$('bQuit').innerHTML=G.prep?IC.x:IC.pause;$('bQuit').setAttribute('aria-label',G.prep?'Back to the city':'Pause')};
 function renderPrep(){
-  const E=econ(S),hr=E.f.res>0,nd={res:!hr?1:E.jobs?clamp((E.jobs-E.pop)/E.jobs,0,1):0,com:hr?1-E.shops:0,off:hr?1-E.work:0,ind:hr?1-E.work:0},pz=$('pZone');pz.textContent='';
-  for(const k of ZK){const Z0=ZONE[k],b=document.createElement('button'),v=nd[k];b.innerHTML='<b>'+Z0.s+'</b><small class="nd'+(v>=.5?' hi':v>=.15?' md':'')+'">'+(v>=.5?'High need':v>=.15?'Some need':!hr&&k!=='res'?'Needs homes':'Not needed')+'</small>';if(G.z===k){b.className='on';b.style.background=Z0.c}b.setAttribute('aria-pressed',G.z===k);b.addEventListener('click',e=>{e.stopPropagation();ac();sfx.click();G.z=k;renderPrep()});pz.appendChild(b)}
+  const E=econ(S),hr=E.f.res>0,nd={res:!hr?1:E.jobs?clamp((E.jobs-E.pop)/E.jobs,0,1):0,com:hr?1-E.shops:0,off:hr?1-E.work:0,ind:hr?1-E.work:0},pz=$('pZone');pz.textContent='';pz.hidden=!!G.ext;
+  if(!G.ext)for(const k of ZK){const Z0=ZONE[k],b=document.createElement('button'),v=nd[k];b.innerHTML='<b>'+Z0.s+'</b><small class="nd'+(v>=.5?' hi':v>=.15?' md':'')+'">'+(v>=.5?'High need':v>=.15?'Some need':!hr&&k!=='res'?'Needs homes':'Not needed')+'</small>';if(G.z===k){b.className='on';b.style.background=Z0.c}b.setAttribute('aria-pressed',G.z===k);b.addEventListener('click',e=>{e.stopPropagation();ac();sfx.click();G.z=k;renderPrep()});pz.appendChild(b)}
   if(!Array.isArray(S.bsel))S.bsel=[];S.bsel=S.bsel.filter(k=>BOOST[k]);
   const bs=has('boosts'),tot=S.bsel.reduce((a,k)=>a+BOOST[k].c,0),ds=isl()==='home'&&!G.fin&&S.dists.length>1;$('pRow').hidden=!bs&&!ds;$('pBoost').hidden=!bs;$('pCrane').hidden=!ds;
   $('pBoost').textContent=S.bsel.length?'Boosts · '+S.bsel.length+' on · '+tot:'Boosts';$('pCrane').textContent='Crane · '+DIST[G.ds].n;
@@ -2335,7 +2393,8 @@ function goalsOf(k){const p=prog(k);p.g=p.g||{};return CH[k].g.map((g,i)=>{const
 const finReady=k=>!prog(k).done&&chapOpen(k)&&goalsOf(k).every(g=>g.ok);
 function chapRun(n){const p=prog(isl());p.perf=(p.perf|0)+G.perf;p.combo=Math.max(p.combo|0,G.maxC);
   if(!G.finWon)return;const c=CH[G.fin];p.done=Date.now();S.coins+=c.fin.c;if(DIST[c.k]&&!S.dists.includes(c.k))S.dists.push(c.k);CELE=T+9}
-function startFinale(){const k=isl();if(!finReady(k))return;startStack(null,{fin:k})}
+const wipOf=k=>{const o=isleSrc(k);return o&&o.towers.find(t=>t.wip===k)||null},finOpen=k=>finReady(k)||!!wipOf(k);
+function startFinale(quick){const k=isl();if(!finOpen(k))return;startStack(null,{fin:k,ext:wipOf(k),quick})}
 let ITH={};
 function isleThumb(k,locked){
   const own=isleSrc(k),src=own&&own.towers.length?{...own,th:k,up:S.up}:{th:k,gn:6,land:[],svc:[],up:{},towers:[[1,1,14],[3,1,8],[1,3,6],[4,3,10],[3,4,5]].map(([gx,gy,h],i)=>({id:'x'+i,vl:1,p:(i*3+CH[k].i)%8,z:['res','off','com'][i%3],sk:'classic',ds:k==='home'?'downtown':k,h,f:Array.from({length:h},()=>[0,100]),gx,gy}))};
@@ -2346,16 +2405,17 @@ function isleThumb(k,locked){
   if(locked){g.setTransform(1,0,0,1,0,0);g.fillStyle='rgba(24,16,56,.62)';g.fillRect(0,0,680,300)}
   const u=c.toDataURL('image/jpeg',.85);c.width=0;ITH[k]={sig,u};return u}
 function renderIsles(){
-  const cur=isl();$('islList').innerHTML='<p class="hint">Finish an island\'s three goals, then stack its finale to open the next one. Every finished island adds '+Math.round(CHB*100)+'% to all your income, and all of them keep earning while you are away.</p>'+CHAP.map(c=>{
-    const open=chapOpen(c.k),p=S.isl.pr[c.k]||{},done=!!p.done,here=c.k===cur,gs=open?goalsOf(c.k):[],rdy=open&&finReady(c.k),src=isleSrc(c.k);
+  const cur=isl();$('islList').innerHTML='<p class="hint">Finish three goals, then build the finale to open the next island. Finales save a checkpoint every '+CPF+' floors. Each finished island adds '+Math.round(CHB*100)+'% to all your income.</p>'+CHAP.map(c=>{
+    const open=chapOpen(c.k),p=S.isl.pr[c.k]||{},done=!!p.done,here=c.k===cur,gs=open?goalsOf(c.k):[],rdy=open&&finOpen(c.k),w=open?wipOf(c.k):null,src=isleSrc(c.k);
     return'<div class="isle'+(here?' here':'')+(open?'':' lock')+'" data-k="'+c.k+'"><div class="ith" style="background-image:url('+isleThumb(c.k,!open)+')"><span>'+(c.i+1)+'</span>'+(here?'<em>You are here</em>':done?'<em class="dn">Finished</em>':'')+'</div><div class="ibd"><b>'+c.n+'</b><p>'+(open?c.d+(src&&src.towers.length?' '+src.towers.length+(src.towers.length===1?' tower':' towers')+', '+fmt(econ(src).pop)+' residents.':''):'Finish '+CHAP[c.i-1].n+' to open.')+'</p>'+
-      (open&&!done?gs.map(g=>'<div class="ig'+(g.ok?' ok':'')+'"><i>'+(g.ok?'✓':'')+'</i><span>'+g.l+'</span><small>'+(g.ok?'Done':fmt(g.v)+' / '+fmt(g.n))+'</small></div>').join('')+'<div class="ig fin'+(rdy?' ok':'')+'"><i>★</i><span>Finale: '+c.fin.n+', '+c.fin.f+' floors</span><small>'+fmt(c.fin.c)+' coins</small></div>':'')+
-      (open?(here?(rdy?'<button class="pri" data-fin="1">Start the finale</button>':''):'<button class="'+(rdy||!src?'pri':'')+'" data-go="'+c.k+'">Go to '+c.n+'</button>'):'')+'</div></div>'}).join('')}
+      (open&&(!done||w)?(done?[]:gs).map(g=>'<div class="ig'+(g.ok?' ok':'')+'"><i>'+(g.ok?'✓':'')+'</i><span>'+g.l+'</span><small>'+(g.ok?'Done':fmt(g.v)+' / '+fmt(g.n))+'</small></div>').join('')+'<div class="ig fin'+(rdy?' ok':'')+'"><i>★</i><span>Finale: '+c.fin.n+'</span><small>'+(w?w.h+' / ':'')+c.fin.f+' floors</small></div><div class="ig"><i class="cn"></i><span>Finale reward</span><small>'+fmt(c.fin.c)+' coins</small></div>':'')+
+      (open?(here?(rdy?'<button class="pri" data-fin="1">'+(w?'Keep building the finale':'Start the finale')+'</button>':''):'<button class="'+(rdy||!src?'pri':'')+'" data-go="'+c.k+'">Go to '+c.n+'</button>'):'')+'</div></div>'}).join('')}
 function goIsles(){mode='menu';renderIsles();show('isles');const h=document.querySelector('.isle.here');if(h)h.scrollIntoView({block:'center'})}
 function travel(k){if(!chapOpen(k)||VISIT)return;$('fadeN').textContent=CH[k].n;$('fadeD').textContent=k===isl()?'':CH[k].d;$('fade').style.background='linear-gradient(180deg,'+(DIST[k]||DIST.beach).sky.join(',')+')';$('fade').classList.add('on');[392,523,659].forEach((f,i)=>tone(f,.4,'triangle',.08,0,i*.12));
   setTimeout(()=>{accrue();swapIsle(k);placeAll(S);save();CC=null;LM0=null;STK=null;NEWT=null;skyHourKey='';updateCitySky();goCity(true);setTimeout(()=>$('fade').classList.remove('on'),650)},340)}
-function chapChip(){const c=$('chChip'),k=isl();c.hidden=!!VISIT||!has('isl');if(c.hidden)return;const p=prog(k),gs=goalsOf(k),n=gs.filter(g=>g.ok).length,nx=CHAP[CH[k].i+1],rdy=n===3&&!p.done;c.classList.toggle('go',rdy);
-  const nxt=gs.find(g=>!g.ok);c.innerHTML='<small></small><b></b>';c.firstChild.textContent=p.done?CH[k].n+' finished':CH[k].n+' · '+n+' of 3 goals';c.lastChild.textContent=p.done?(nx?(isleSrc(nx.k)?'Go to '+nx.n:'Sail to '+nx.n):'Every island is yours!'):rdy?'Finale ready! '+CH[k].fin.n:nxt.l+' · '+fmt(nxt.v)+'/'+fmt(nxt.n)}
+function chapChip(){const c=$('chChip'),k=isl();c.hidden=!!VISIT||!has('isl');if(c.hidden)return;const p=prog(k),gs=goalsOf(k),n=gs.filter(g=>g.ok).length,nx=CHAP[CH[k].i+1],w=wipOf(k),rdy=!!w||n===3&&!p.done;c.classList.toggle('go',rdy);
+  const nxt=gs.find(g=>!g.ok);c.innerHTML='<small></small><b></b>';c.firstChild.textContent=w?CH[k].fin.n+' · '+w.h+' of '+CH[k].fin.f+' floors':p.done?CH[k].n+' finished':CH[k].n+' · '+n+' of 3 goals';c.lastChild.textContent=w?'Keep building':p.done?(nx?(isleSrc(nx.k)?'Go to '+nx.n:'Sail to '+nx.n):'Every island is yours!'):rdy?'Finale ready! '+CH[k].fin.n:nxt.l+' · '+fmt(nxt.v)+'/'+fmt(nxt.n);
+  const pr=w?w.h/CH[k].fin.f:p.done||rdy?0:nxt.v/nxt.n;if(w||!p.done&&!rdy)c.insertAdjacentHTML('beforeend','<div class="bar"><i style="width:'+Math.round(pr*100)+'%"></i></div>')}
 /* ---------- day, night & weather ---------- */
 const SKYK=[[0,['#070b22','#121a40','#1f2552','#2b2d5c'],1],[5,['#070b22','#121a40','#1f2552','#2b2d5c'],1],[6.5,['#33437f','#7f74b0','#f0a0a0','#ffd2a0'],.4],[8.5,['#2f83d6','#61a9ea','#a3cff3','#d6ebfa'],0],[16.5,['#2f83d6','#61a9ea','#a3cff3','#d6ebfa'],0],[18.3,['#152044','#4a3a8c','#e0607e','#ffb26b'],.35],[19.8,['#0e1438','#272863','#5a3373','#8a4060'],.75],[21,['#070b22','#121a40','#1f2552','#2b2d5c'],1],[24,['#070b22','#121a40','#1f2552','#2b2d5c'],1]];
 const hx2=c=>[parseInt(c.slice(1,3),16),parseInt(c.slice(3,5),16),parseInt(c.slice(5,7),16)];
@@ -2400,7 +2460,7 @@ function refreshHome(){
   {const l=cityLv(),x=cityXP(),a=lvNeed(l),b2=lvNeed(l+1);$('clvN').textContent='City Lv '+l;$('clvB').style.width=(l>=CLMAX?100:Math.min(100,(x-a)/(b2-a)*100))+'%';let nx='';for(let k=l+1;k<=CLMAX&&!nx;k++){const u=lvUnlocks(k);if(u.length)nx='Lv '+k+': '+u[0]+(u.length>1?' +'+(u.length-1):'')}$('clvS').textContent=l>=CLMAX?'Max level':(b2-x)+' XP to next'+(nx?' · '+nx:'')}
   {const eb=$('evBar');eb.hidden=!!VISIT||!evtOn();if(!eb.hidden)eb.textContent=EVT[S.evt.k].n+' · +'+Math.round(EVT[S.evt.k].b*100)+'% income · '+Math.max(1,Math.ceil((S.evt.until-Date.now())/60000))+' min left'}
   const nb=SR.towers.length+(SR.svc||[]).length;$('cStatsBtn').hidden=fresh;
-  $('cstats').innerHTML=nb||n0?'👥 '+fmt(E.pop)+'  ·  <b class="usd">$</b>'+fmt(VISIT?E.rate:rate())+'/h  ·  🙂 '+Math.round(E.happy*100)+'%':'No buildings yet';
+  $('cstats').innerHTML=nb||n0?'👥 '+fmt(E.pop)+'  ·  <b class="usd">$</b>'+fmt(VISIT?E.rate:rate())+'/h'+(has('build')?'  ·  🙂 '+Math.round(E.happy*100)+'%':''):'No buildings yet';
   renderNeeds(E);if(!has('zones'))$('needs').hidden=true;
   $('ctool').hidden=!!VISIT;$('tBuild').hidden=!has('build');$('tToday').hidden=!has('today');$('tIsl').hidden=!has('isl');$('tMore').hidden=!has('shop');$('ctool').classList.toggle('solo',!has('build'));
   if(!VISIT){const n=todayRows().filter(r=>r.n).length;let i=$('tToday').querySelector('i');if(!n){if(i)i.remove()}else{if(!i){i=document.createElement('i');$('tToday').appendChild(i)}i.textContent=n}$('tToday').setAttribute('aria-label','Today'+(n?', '+n+' waiting':''));$('tMore').classList.toggle('dot',canBuy())}
@@ -2413,25 +2473,14 @@ function renderShop(){
   accrue();
   $('rate').innerHTML='<b class="usd">$</b>'+fmt(rate())+'/hour';
   const up=UPG.map(u=>{const own=S.up[u.id];
-    return '<div class="item'+(own?' done':'')+'"><div class="sw" style="background:'+u.col+'"></div><div class="tx"><b>'+u.n+'</b><span>'+u.d+' Income +'+Math.round(u.b*100)+'%.</span></div>'+(own?'<span class="ok">Owned</span>':'<button data-buy="'+u.id+'"'+(S.coins<u.c?' disabled':'')+'>'+fmt(u.c)+'</button>')+'</div>'}).join('');
+    return '<div class="item'+(own?' done':'')+'"><div class="th emo">'+{lamps:'🏮',trees:'🌳',cars:'🚗',roof:'✨',fire:'🎆',solar:'☀️',balloons:'🎈',drones:'📦',lights:'🔦',airship:'🛩️'}[u.id]+'</div><div class="tx"><b>'+u.n+'</b><span>'+u.d+' Income +'+Math.round(u.b*100)+'%.</span></div>'+(own?'<span class="ok">Owned</span>':'<button data-buy="'+u.id+'"'+(S.coins<u.c?' disabled':'')+'>'+fmt(u.c)+'</button>')+'</div>'}).join('');
   const sk=Object.keys(SKIN).map(k=>{const s=SKIN[k],own=S.skins.includes(k),on=S.skin===k;
     const sw=k==='classic'?'background:linear-gradient(135deg,#ff7b6b 0 33%,#2ec4b6 33% 66%,#ffc145 66%)':'background:'+s.f+';box-shadow:inset 0 -8px 0 '+s.t;
     const act=on?'<span class="ok">In use</span>':own?'<button class="pri" data-use="'+k+'">Use</button>':s.lv&&cityLv()<s.lv?'<span class="lockt">City Lv '+s.lv+'</span>':s.ms?'<span class="ok" style="color:#8a7a66">'+(s.ms==='pass'?'Pass':'Goal')+'</span>':'<button data-skin="'+k+'"'+(S.coins<s.c?' disabled':'')+'>'+fmt(s.c)+'</button>';
-    return '<div class="item"><div class="sw" style="'+sw+'"></div><div class="tx"><b>'+s.n+'</b><span>'+s.d+'</span></div>'+act+'</div>'}).join('');
-  const E=econ();
-  const sv=Object.keys(SVC).map(k=>{const v=SVC[k],n=S.svc.filter(x=>x.type===k).length,c=Math.round(E[v.k]*100);
-    return '<div class="item"><img class="th" alt="" src="'+thumb(k)+'"><div class="tx"><b>'+v.n+(n?' · you have '+n:'')+'</b><span>'+v.d+' Coverage now '+c+'%.</span></div><button data-svc="'+k+'"'+(S.coins<v.c?' disabled':'')+'>'+v.c+'</button></div>'}).join('');
-  const CL0=cityLv();
-  const lm=Object.keys(LM).filter(k=>LM[k].c&&!LM[k].won).map(k=>{const v=LM[k],own=ownsT(k),lock=v.lv&&CL0<v.lv;
-    return '<div class="item'+(own?' done':'')+'"'+(lock?' style="opacity:.75"':'')+'><img class="th" alt="" src="'+thumb(k)+'"'+(lock?' style="filter:grayscale(.85)"':'')+'><div class="tx"><b>'+v.n+'</b><span>'+(lock?'Unlocks at city level '+v.lv+'. ':'')+v.d+'</span></div>'+(own?'<span class="ok">Built</span>':lock?'<span class="lockt">City Lv '+v.lv+'</span>':'<button data-lm="'+k+'"'+(S.coins<v.c?' disabled':'')+'>'+fmt(v.c)+'</button>')+'</div>'}).join('');
-  const wn=Object.keys(LM).filter(k=>LM[k].won).map(k=>{const v=LM[k],o=allSvc().find(x=>x.type===k),st=o?wonStage(o):0,lock=CL0<v.lv,done=st>=5,c=done?0:v.st[st];
-    return '<div class="item won'+(done?' done':'')+'"'+(lock?' style="opacity:.75"':'')+'><img class="th" alt="" src="'+thumb(k)+'"'+(lock?' style="filter:grayscale(.85)"':'')+'><div class="tx"><b>'+v.n+'</b><span>'+(lock?'Unlocks at city level '+v.lv+'. ':'')+v.d+'</span><div class="wst">'+[0,1,2,3,4].map(i=>'<i'+(i<st?' class="on"':'')+'></i>').join('')+'<small>'+(done?'Complete · +'+Math.round(v.b*500)+'% income':'Stage '+st+' of 5'+(st?' · +'+Math.round(v.b*st*100)+'% income':''))+'</small></div></div>'+(done?'<span class="ok">Done</span>':lock?'<span class="lockt">City Lv '+v.lv+'</span>':'<button data-won="'+k+'"'+(S.coins<c?' disabled':'')+'>'+(st?'Stage '+(st+1):'Start')+'<small>'+fmt(c)+'</small></button>')+'</div>'}).join('');
+    return '<div class="item'+(s.lv&&!own&&cityLv()<s.lv?' lock':'')+'"><img class="th" alt="" src="'+thumb('skin:'+k)+'"><div class="tx"><b>'+s.n+'</b><span>'+s.d+'</span></div>'+act+'</div>'}).join('');
   const ld=Object.keys(LAND).map(k=>{const v=LAND[k],own=allLand().some(L=>L.type===k);
-    return '<div class="item'+(own?' done':'')+'"><div class="sw" style="background:'+v.col+'"></div><div class="tx"><b>'+v.n+'</b><span>'+v.d+'</span></div>'+(own?'<span class="ok">Owned</span>':'<button data-land="'+k+'"'+(S.coins<v.c?' disabled':'')+'>'+v.c+'</button>')+'</div>'}).join('');
-  const CL=cityLv();
-  const pk=Object.keys(PK).map(k=>{const v=PK[k],n=S.svc.filter(x=>x.type===k).length,lock=CL<v.lv,own=v.big&&n>0;
-    return '<div class="item'+(own?' done':'')+'"'+(lock?' style="opacity:.75"':'')+'><img class="th" alt="" src="'+thumb(k)+'"'+(lock?' style="filter:grayscale(.85)"':'')+'><div class="tx"><b>'+v.n+(n&&!v.big?' · you have '+n:'')+'</b><span>'+(lock?'Unlocks at city level '+v.lv+'. ':'')+v.d+'</span></div>'+(lock?'<span class="lockt">City Lv '+v.lv+'</span>':own?'<span class="ok">Built</span>':'<button data-pk="'+k+'"'+(S.coins<v.c?' disabled':'')+'>'+fmt(v.c)+'</button>')+'</div>'}).join('');
-  $('shopList').innerHTML='<h3>Parks · city level '+CL+'</h3><p class="hint">Every park makes nearby homes happier and counts towards park coverage. Level up your city by building, stacking, finishing goals and requests to unlock more.</p>'+pk+'<h3>New land</h3><p class="hint">Each one adds a new block at the edge of your city with its own look and bonus.</p>'+ld+'<h3>Landmarks</h3><p class="hint">Landmarks boost all income. Bigger ones fill a whole city block. More unlock as your city levels up.</p>'+lm+'<h3>Wonders</h3><p class="hint">The ultimate projects. Each wonder is built in 5 stages and grows in your city as you go. Every stage adds a big income boost.</p>'+wn+'<h3>Services</h3><p class="hint">Parks, schools and hospitals make residents happier. Tap one in My city to upgrade it: it grows taller and covers more residents. Happy cities grow: at 80% happiness you get 10% more residents. Happiness is '+Math.round(E.happy*100)+'% right now.</p>'+sv+'<h3>City upgrades</h3><p class="hint">Upgrades appear in your city and boost your income. Your city saves up to '+CAP_H+' hours of coins, so check in often. Income comes from commercial, office and industrial buildings, which need residents to staff them. Neighbours matter: shops love homes, offices love shops and parks, industry likes industry, and homes dislike industry.</p>'+up+'<h3>Building skins</h3><p class="hint">Your chosen skin is used for every new tower.</p>'+sk;
+    return '<div class="item'+(own?' done':'')+'"><img class="th" alt="" src="'+thumb('land:'+k)+'"><div class="tx"><b>'+v.n+'</b><span>'+v.d+'</span></div>'+(own?'<span class="ok">Owned</span>':'<button data-land="'+k+'"'+(S.coins<v.c?' disabled':'')+'>'+v.c+'</button>')+'</div>'}).join('');
+  $('shopList').innerHTML='<h3>New land</h3><p class="hint">Each one adds a new block at the edge of your city with its own look and bonus.</p>'+ld+'<h3>City upgrades</h3><p class="hint">Upgrades appear in your city and boost your income. Coins build up for '+CAP_H+' hours while you are away.</p>'+up+'<h3>Building skins</h3><p class="hint">Your chosen skin is used for every new tower.</p>'+sk;
   tabify('shop');
   coinsUI();
 }
@@ -2456,7 +2505,7 @@ function renderNeeds(E){
   const nl=$('nList');if(!nl)return;nl.textContent='';$('needs').hidden=!!VISIT;$('needs').classList.toggle('min',!!S.nbarMin);$('nArrow').textContent=S.nbarMin?'›':'‹';
   const hasRes=E.f.res>0,cl=x=>Math.max(0,Math.min(1,x));
   const rows=[['res','Homes',ZONE.res.c,!hasRes?1:E.jobs?cl((E.jobs-E.pop)/E.jobs):0],['com','Shops',ZONE.com.c,hasRes?cl(1-E.shops):0],['off','Offices',ZONE.off.c,hasRes?cl(1-E.work):0],['ind','Industry',ZONE.ind.c,hasRes?cl(1-E.work):0],
-    ['park','Parks','#4fbf6b',hasRes?cl(1-E.parks):0],['school','Schools','#ffd166',hasRes?cl(1-E.schools):0],['hospital','Hospitals','#ff6b81',hasRes?cl(1-E.health):0],['bus','Bus stops','#21c7d9',hasRes?cl(1-E.transit):0]];
+    ['park','Parks','#4fbf6b',hasRes?cl(1-E.parks):0],['school','Schools','#ffd166',hasRes?cl(1-E.schools):0],['hospital','Hospitals','#ff6b81',hasRes?cl(1-E.health):0],['bus','Buses','#21c7d9',hasRes?cl(1-E.transit):0]];
   if(!hasRes){const m=document.createElement('div');m.className='nmsg';m.textContent='Build homes first. Everything else needs residents.';nl.appendChild(m)}
   for(const [k,n,c,v] of rows){const [lab,lc]=hasRes||k==='res'?needLv(v):['Later','#cfc7e8'],b=document.createElement('button');b.className='nrow';b.dataset.need=k;
     b.innerHTML='<div class="nt"><span><i style="background:'+c+'"></i>'+n+'</span><em style="background:'+lc+'">'+lab+'</em></div><div class="nb"><u style="width:'+Math.round((hasRes||k==='res'?v:0)*100)+'%;background:'+lc+'"></u></div>';
@@ -2476,9 +2525,9 @@ function zoneRow(el,t){
   for(const k of ZK){const Z=ZONE[k],b=document.createElement('button');const v=need[k],lab=v>=.5?'High need':v>=.15?'Some need':!hasRes&&k!=='res'?'Needs homes':'Not needed';
     b.innerHTML='<b>'+Z.s+'</b><small class="nd'+(v>=.5?' hi':v>=.15?' md':'')+'">'+lab+'</small>';
     if(t.z===k){b.className='on';b.style.background=Z.c}
-    b.addEventListener('click',e=>{e.stopPropagation();ac();sfx.click();accrue();t.z=k;save();zoneRow(el,t);refreshHome();if(el.id==='iZone'){const ix=S.towers.indexOf(t);$('iName').textContent=towerName(t)+' · #'+(ix+1)}});
+    b.addEventListener('click',e=>{e.stopPropagation();ac();sfx.click();accrue();t.z=k;save();zoneRow(el,t);refreshHome();if(el.id==='iZone')$('iName').textContent=towerName(t)});
     el.appendChild(b)}
-  if(zd)zd.textContent=ZONE[t.z].n+': '+ZONE[t.z].d+(el.id==='oZone'?'':' Without this building your city has '+fmt(E.pop)+' residents, '+fmt(E.jobs)+' jobs and '+Math.round(E.shops*100)+'% shop coverage. Pick a type marked High need to grow fastest.');
+  if(zd)zd.textContent=ZONE[t.z].n+': '+ZONE[t.z].d;
 }
 /* ---------- share links ---------- */
 // v4: every tower and service. Each tower keeps up to 8 sampled floors for its shape, so links stay short.
@@ -2562,7 +2611,7 @@ const MORE=[['shop','shop','Shop',()=>goShop()],['goals','trophy','Goals',()=>go
 function renderMore(){
   const L=MORE.filter(m=>m[0]?has(m[0]):!STANDALONE);$('mGrid').innerHTML='';for(const m of L){const b=document.createElement('button');b.className='bi mo'+(m[2]==='Shop'&&canBuy()?' dot':'')+(m[2]==='Goals'&&S.seenG!==dayKey()?' dot':'')+(m[2]==='Pass'&&passReady()?' dot':'');b.innerHTML=IC[m[1]]+'<b>'+m[2]+'</b>';b.addEventListener('click',e=>{e.stopPropagation();ac();sfx.click();m[3]()});$('mGrid').appendChild(b)}
   const nx=S.nu?FEAT.find(f=>!has(f[0])):null,k=nx?nx[1]-(S.st.towers|0):0;$('mNext').hidden=!nx;if(nx)$('mNext').textContent='Next up: '+nx[2]+', after '+k+' more '+(k===1?'tower':'towers')+'.'}
-const canBuy=()=>UPG.some(u=>!S.up[u.id]&&S.coins>=u.c)||Object.keys(SKIN).some(k=>!S.skins.includes(k)&&!SKIN[k].ms&&!(SKIN[k].lv&&cityLv()<SKIN[k].lv)&&S.coins>=SKIN[k].c)||Object.keys(LM).some(k=>LM[k].c&&!LM[k].won&&!ownsT(k)&&S.coins>=LM[k].c&&!(LM[k].lv&&cityLv()<LM[k].lv));
+const canBuy=()=>UPG.some(u=>!S.up[u.id]&&S.coins>=u.c)||Object.keys(SKIN).some(k=>!S.skins.includes(k)&&!SKIN[k].ms&&!(SKIN[k].lv&&cityLv()<SKIN[k].lv)&&S.coins>=SKIN[k].c)||Object.keys(LAND).some(k=>S.coins>=LAND[k].c&&!allLand().some(l=>l.type===k));
 function startEdit(){closeSheets();$('info').classList.remove('on');sel=null;PLACE=null;moveObj=null;EDIT=true;setMode('Tap a building, then tap where it should go.')}
 function goSettings(){mode='menu';closeSheets();renderSet();renderBackup();show('set')}
 function focusOn(o){const[X,Y]=lotAt(o.gx,o.gy);camTo({x:X,y:Y-(o.h||4)*FH1*.5+H*.1/Math.max(1,CAM.z),z:Math.max(1,CAM.z)},450)}
@@ -2589,7 +2638,7 @@ function hideNew(){$('nw').hidden=true;for(const b of document.querySelectorAll(
 tap('spinGo',doSpin);tap('tdPip',nextHat);tap('clv',()=>toast($('clvN').textContent+' · '+$('clvS').textContent));
 tap('tToday',()=>openSheet('tdSheet','tToday',renderToday));tap('tMore',()=>openSheet('moSheet','tMore',renderMore));tap('tStack',()=>{hideNew();startStack()});tap('tIsl',()=>{closeSheets();goIsles()});
 tap('tdAll',()=>claimRows(TROWS.filter(r=>r.r===1)));
-tap('chChip',()=>{const k=isl(),p=prog(k),nx=CHAP[CH[k].i+1];if(finReady(k))startFinale();else if(p.done&&nx)travel(nx.k);else goIsles()});
+tap('chChip',()=>{const k=isl(),p=prog(k),nx=CHAP[CH[k].i+1];if(finOpen(k))startFinale();else if(p.done&&nx)travel(nx.k);else goIsles()});
 $('islList').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;e.stopPropagation();ac();musicStart();sfx.click();if(b.dataset.fin)startFinale();else if(b.dataset.go)travel(b.dataset.go)});
 tap('pBoost',()=>{PREPT=PREPT==='b'?'':'b';renderPrep()});tap('pCrane',()=>{PREPT=PREPT==='c'?'':'c';renderPrep()});
 $('pBoosts').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;e.stopPropagation();ac();sfx.click();const y=$('pBoosts').scrollTop;if(b.dataset.boost){const k=b.dataset.boost;S.bsel=S.bsel.includes(k)?S.bsel.filter(x=>x!==k):[...S.bsel,k];save();renderPrep();$('pBoosts').scrollTop=y}
@@ -2601,7 +2650,7 @@ $('pvCopy').hidden=SLOT==='new'||!live();$('pvNew').textContent=SLOT==='new'?'Ba
 tap('pvCopy',()=>{$('pvC').hidden=false;$('pvC').scrollIntoView({block:'nearest'})});tap('pvY',()=>{LOCK=true;try{localStorage.removeItem(KEY)}catch(e){}location.reload()});
 tap('pvNew',()=>{save();LOCK=true;try{if(SLOT==='new')localStorage.removeItem(SLOTK);else{localStorage.removeItem('stc.next.new.v1');localStorage.setItem(SLOTK,'new')}}catch(e){}location.reload()})}
 $('chalList').addEventListener('click',e=>{const b=e.target.closest('[data-chal]');if(!b)return;e.stopPropagation();sfx.click();newRun(false,null,null,b.dataset.chal)});
-tap('oAgain',()=>{if(G.chal)newRun(false,null,null,G.chal);else if(!G.iso)newRun(true);else if(G.finWon){const nx=CHAP[CH[G.fin].i+1];nx?travel(nx.k):goCity()}else if(G.ext)startStack(null,{ext:G.ext});else startStack(null,{fin:G.fin,quick:1})});
+tap('oAgain',()=>{if(G.chal)newRun(false,null,null,G.chal);else if(!G.iso)newRun(true);else if(G.finWon){const nx=CHAP[CH[G.fin].i+1];nx?travel(nx.k):goCity()}else if(G.fin)startFinale(1);else if(G.ext)startStack(null,{ext:G.ext,quick:1});else startStack(null,{quick:1})});
 tap('oMore',()=>endCard($('oSc').hidden));tap('oX',()=>goCity());tap('oCity',()=>goCity());
 tap('oPlace',()=>{const t=G.lastTower;if(!t)return;goCity();placing=t;showInfo(t);startMove(t,'Tap a lot for your new tower. Green lots give a neighbour bonus, red lots a penalty. Tap Done to keep it where it is.')});
 tap('bQuit',()=>G.prep?goCity():openPause());
@@ -2685,10 +2734,10 @@ tap('bkGo',async()=>{const v=await readBackup($('bkIn').value),m=$('bkMsg');BKN=
   (v?$('bkYes'):m).scrollIntoView({block:'nearest'})});
 tap('bkYes',()=>{if(!BKN)return;try{localStorage.setItem(KEY,BKN.j)}catch(e){toast('Could not save the backup on this device.');return}LOCK=true;location.reload()});
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{})}catch(e){}
-function openPause(){if(mode!=='play'||G.overT>=0||G.paused||G.prep)return;G.menu=true;const n=G.floors.length-1-G.k0;$('pmInfo').textContent=(G.ext?'Raising '+towerName(G.ext)+' · ':'')+n+(n===1?' floor':' floors')+' so far · '+G.perf+' perfect';$('pmEnd').disabled=n<1;$('pm').classList.add('on');sfx.click()}
+function openPause(){if(mode!=='play'||G.overT>=0||G.paused||G.prep)return;G.menu=true;const n=G.floors.length-1-G.r0;$('pmInfo').textContent=(G.fin?CH[G.fin].fin.n+' · ':G.ext?'Raising '+towerName(G.ext)+' · ':'')+n+(n===1?' floor':' floors')+' so far · '+G.perf+' perfect';$('pmEnd').disabled=n<1;$('pmEnd').querySelector('small').textContent=G.fin?'Keeps floors up to the last checkpoint':"Keeps the floors you've built";$('pmQuit').querySelector('small').textContent=G.fin?(G.k0?'Your '+G.k0+' locked floors are safe':'Nothing is locked in yet'):G.ext?"New floors won't be saved":"This tower won't be saved";$('pm').classList.add('on');sfx.click()}
 function closePause(){G.menu=false;$('pm').classList.remove('on')}
 tap('pmGo',()=>{closePause();sfx.click()});
-tap('pmRe',()=>{closePause();if(G.iso)startStack(G.target,{ext:G.ext,fin:G.fin,z:G.z,paid:G.boost,quick:1});else newRun(G.mode==='daily',G.ds,null,G.chal,G.boost)});
+tap('pmRe',()=>{closePause();if(G.iso)startStack(G.target,{ext:G.ext,fin:G.fin,z:G.z,paid:G.lock?null:G.boost,quick:1});else newRun(G.mode==='daily',G.ds,null,G.chal,G.boost)});
 tap('pmEnd',()=>{closePause();G.mov=null;G.overT=99;G.revLeft=0;finishRun()});
 tap('pmQuit',()=>{closePause();G.target=null;goHome()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&mode==='play'&&!G.menu)openPause()});
@@ -2700,11 +2749,7 @@ $('shopList').addEventListener('click',e=>{
   if(b.dataset.buy){const u=UPG.find(x=>x.id===b.dataset.buy);if(!u||S.coins<u.c||S.up[u.id])return;accrue();S.coins-=u.c;S.up[u.id]=1;save();sfx.buy();toast(u.n+' added to your city');}
   else if(b.dataset.skin){const k=b.dataset.skin,s=SKIN[k];if(S.coins<s.c||S.skins.includes(k)||(s.lv&&cityLv()<s.lv))return;S.coins-=s.c;S.skins.push(k);S.skin=k;save();sfx.buy();toast(s.n+' skin unlocked and in use')}
   else if(b.dataset.use){S.skin=b.dataset.use;save();sfx.click()}
-  else if(b.dataset.won){wonBuy(b.dataset.won)}
-  else if(b.dataset.lm){const k=b.dataset.lm,v=LM[k];if(!v||!v.c||v.won||S.coins<v.c||ownsT(k)||(v.lv&&cityLv()<v.lv))return;accrue();S.coins-=v.c;S.svc.push({type:k,at:Date.now()});placeAll(S);save();sfx.buy();toast(v.n+' built in your city')}
-  else if(b.dataset.pk){const k=b.dataset.pk,v=PK[k];if(!v||S.coins<v.c||cityLv()<v.lv||(v.big&&ownsT(k)))return;accrue();S.coins-=v.c;S.svc.push({type:k,at:Date.now()});placeAll(S);save();sfx.buy();toast(v.n+' built in your city');checkAch();const y=$('shopList').scrollTop;renderShop();$('shopList').scrollTop=y;refreshHome()}
   else if(b.dataset.land){const k=b.dataset.land,v=LAND[k];if(!v||S.coins<v.c||allLand().some(L=>L.type===k))return;accrue();S.coins-=v.c;addLand(S,k);save();sfx.buy();toast(v.n+' added at the edge of your city');checkAch();renderShop();refreshHome()}
-  else if(b.dataset.svc){const k=b.dataset.svc,v=SVC[k];if(S.coins<v.c)return;accrue();S.coins-=v.c;S.svc.push({type:k,at:Date.now()});placeAll(S);save();sfx.buy();toast(v.n+' built in your city')}
   renderShop();
 });
 let tt=0;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2600)}
@@ -2714,14 +2759,16 @@ const CITY_CY=()=>H*.55;
 function showInfo(o){
   sel=o;NEWT=null;$('iDemC').hidden=true;$('iDem').hidden=!!VISIT||!o.f||placing===o;
   {const r=!VISIT&&o.f?(S.req||[]).find(x=>x.id===o.id):null,box=$('iReq');box.hidden=!r;if(r){const ok=reqOk(r);box.querySelector('i').textContent=REQ[r.t].ic;box.querySelector('b').textContent=REQ[r.t].l;box.querySelector('span').textContent=ok?'Done! Tap claim for '+r.r+' coins.':REQ[r.t].hint+' Reward '+r.r+' coins.';const cb=$('iClaim');cb.disabled=!ok;cb.textContent=ok?'Claim '+r.r:'Not yet'}}const im=$('iMove');im.hidden=!!VISIT;im.textContent=placing===o?'Done':'Move';
-  $('iRaise').hidden=$('iBuy').hidden=!!VISIT||!o.f||placing===o;
+  $('iRaise').hidden=!!VISIT||!o.f||placing===o;$('iBuy').hidden=$('iRaise').hidden||!!o.wip;$('iRaise').textContent=o.wip?'Keep building':'Raise tower';
   if(!o.f&&LM[o.type]&&LM[o.type].won&&!VISIT&&placing!==o){const b=$('iBuy'),st=wonStage(o),W0=LM[o.type];b.hidden=false;if(st>=5){b.textContent='Wonder complete';b.disabled=true}else{const c=W0.st[st];b.textContent='Build stage '+(st+1)+' · '+fmt(c);b.disabled=S.coins<c}}
   if(!o.f&&SVC[o.type]&&!VISIT&&placing!==o){const b=$('iBuy'),l=o.lv|0||1;b.hidden=false;if(l>=5){b.textContent='Max level';b.disabled=true}else{const c=svcUpCost(o);b.textContent='Upgrade · '+c;b.disabled=S.coins<c}}
-  if(o.f){const ti=SRC().towers.indexOf(o);$('iName').textContent=towerName(o)+' · #'+(ti+1);zoneRow($('iZone'),VISIT?null:o);
+  if(o.f){const ti=SRC().towers.indexOf(o);$('iName').textContent=towerName(o);zoneRow($('iZone'),VISIT?null:o);
     const fc=floorCost(o);$('iBuy').textContent='+1 floor · '+fc;$('iBuy').disabled=S.coins<fc||o.h>=200;$('iRaise').disabled=o.h>=200;
     const bb=nbBonus(SRC(),o);
-    const lv=towerLv(o),xp=towerXP(o);$('iName').textContent+=' · Lv '+lv;
-    $('iMeta').textContent='Level '+lv+(lv>1?' ('+LVN[lv]+', +'+(lv-1)*5+'% income)':'')+(o.vl?'':lv<5?' · '+(LVX[lv]-xp)+' XP to '+LVN[lv+1].toLowerCase()+'. Towers gain XP from floors, perfect drops and age':' · max level')+'. '+o.h+(o.h===1?' floor':' floors')+' · '+DIST[o.ds].n+' · '+o.pf+' perfect drops'+(o.daily?' · daily skyline':'')+(bb.why.length?' · Neighbours: '+bb.why.join(', '):' · No neighbour bonus yet')}
+    const lv=towerLv(o),xp=towerXP(o);
+    const l0=LVX[lv-1]||0,l1=LVX[lv];
+    $('iMeta').innerHTML='<span class="ichips">'+(o.wip?'<span class="wp">Under construction, '+o.h+' of '+CH[o.wip].fin.f+'</span>':'<span>'+o.h+(o.h===1?' floor':' floors')+'</span>')+'<span>Level '+lv+'</span>'+(lv>1?'<span class="up">+'+(lv-1)*5+'% level</span>':'')+bb.why.map(w=>'<span class="'+(w[0]==='-'?'dn':'up')+'">'+w.replace(/ from (nearby |other )?/,' ').replace(' nearby','')+'</span>').join('')+(o.daily?'<span>Daily skyline</span>':'')+'<span>'+o.pf+(o.pf===1?' perfect':' perfects')+'</span></span>'+
+      (o.vl?'':lv<5?'<span class="xp"><span>Next: '+LVN[lv+1].toLowerCase()+'</span><span>'+Math.floor(xp)+' / '+l1+' XP</span></span><span class="bar" style="display:block"><i style="width:'+Math.round(clamp((xp-l0)/(l1-l0),0,1)*100)+'%"></i></span>':'')}
   else{const D=SVC[o.type]||LM[o.type]||PK[o.type];$('iName').textContent=D.n+(D.won?' · Stage '+wonStage(o)+' of 5':'');zoneRow($('iZone'),null);const E=econ(SRC());if(SVC[o.type])$('iName').textContent=D.n+' · Lv '+(o.lv|0||1);$('iMeta').textContent=(SVC[o.type]&&o.type!=='bus'?'Level '+(o.lv|0||1)+' covers '+Math.round(D.cap*svcMul(o))+' residents'+((o.lv|0||1)<5?' (next level: '+Math.round(D.cap*svcMul({lv:(o.lv|0||1)+1}))+', and taller). ':'. '):o.type==='bus'?'Level '+(o.lv|0||1)+((o.lv|0||1)<5?'. Upgrading adds shelters and a stronger transit bonus. ':'. '):'')+D.d+(SVC[o.type]?' City coverage '+Math.round(E[SVC[o.type].k]*100)+'%.':'')}
   $('info').classList.add('on');
 }
@@ -2774,7 +2821,7 @@ tap('iDem',()=>{if(VISIT||!sel||!sel.f)return;$('iDemC').querySelector('span').t
 tap('iDemN',()=>{$('iDemC').hidden=true});
 tap('iDemY',()=>{const t=sel;if(VISIT||!t||!t.f||!S.towers.includes(t))return;accrue();S.towers=S.towers.filter(x=>x!==t);S.xk=(S.xk|0)+15;S.req=(S.req||[]).filter(q=>q.id!==t.id);
   if(G.lastTower===t)G.lastTower=null;sel=null;$('info').classList.remove('on');save();noise(.4,.3,220,1);buzz(30);toast(towerName(t)+' demolished. The lot is free.');refreshHome()});
-tap('iRaise',()=>{if(VISIT||!sel||!sel.f)return;startStack(null,{ext:sel})});
+tap('iRaise',()=>{if(VISIT||!sel||!sel.f)return;if(sel.wip&&sel.wip===isl()){startFinale();return}startStack(null,{ext:sel})});
 tap('iBuy',()=>{const t=sel;if(VISIT||!t)return;if(!t.f&&LM[t.type]&&LM[t.type].won){wonBuy(t.type);return}if(!t.f&&SVC[t.type]){const l=t.lv|0||1,c=svcUpCost(t);if(l>=5||S.coins<c)return;accrue();S.coins-=c;t.lv=l+1;save();sfx.buy();buzz(20);toast(SVC[t.type].n+' upgraded to level '+t.lv);checkAch();showInfo(t);refreshHome();return}if(!t.f)return;const c=floorCost(t);if(S.coins<c||t.h>=200)return;accrue();S.coins-=c;const top=t.f[t.f.length-1];t.f.push([top[0],top[1]]);t.h=t.f.length;save();sfx.buy();toast(towerName(t)+' is now '+t.h+' floors');showInfo(t);refreshHome()});
 const zoomBy=f=>{CAMA=null;CAM.z=clamp(CAM.z*f,.35,2.2)};
 const rotBy=d=>{if(CC&&CCM&&mode==='city'){ROTA={t0:performance.now(),d:-d*ROTSIGN}}CAMA=null;const M=isoMetrics(SRC());const ox=CAM.x-M.OX;ROT=(ROT+d+4)%4;S.rot=ROT;save();CAM.x=M.OX+ox;sfx.click()};
