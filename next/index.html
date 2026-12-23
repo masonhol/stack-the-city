@@ -268,6 +268,10 @@ body:has(#city.on) #toast{bottom:calc(env(safe-area-inset-bottom) + 104px)}
 #fade{position:fixed;inset:0;z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;opacity:0;pointer-events:none;transition:opacity .3s;text-align:center;padding:24px}#fade.on{opacity:1;pointer-events:auto}#fade b{font-size:38px;text-shadow:0 4px 0 rgba(60,20,70,.5)}#fade span{font-size:17px;max-width:300px;text-shadow:0 2px 6px rgba(0,0,0,.5)}
 .step b{font-size:17px}
 /* polish pass */
+#vw{display:none;position:absolute;left:0;right:0;margin:0 auto;bottom:calc(env(safe-area-inset-bottom) + 18px);width:calc(100% - 32px);animation:pop .25s;padding:16px}#vw.on{display:block}#vw h2{font-size:22px}#vw .rp{font-size:15px;margin:4px 0 12px;line-height:1.35}#vw .row{margin-bottom:12px}#vw .row button{min-height:56px;font-size:18px}#vw .row button.on{outline:3px solid #3fa86a;background:#dff7e7}#vw .pri{width:100%}
+#hud:has(#vw.on) #hint,#hud:has(#vw.on) #bQuit,#hud:has(#vw.on) #prep{visibility:hidden}
+#oNm.tip{color:#1f6a45}
+.how{display:flex;gap:12px;align-items:flex-start;background:var(--cream);color:var(--ink);border-radius:18px;padding:12px 14px}.how i{font-style:normal;width:36px;height:36px;border-radius:12px;flex:none;display:grid;place-items:center;font-size:18px;font-weight:700;background:#ffe3a3}.how b{display:block;font-size:16px;line-height:1.25}.how span{display:block;font-size:14px;line-height:1.35;color:#5a4d63;margin-top:2px}
 #hud .top{display:grid;grid-template-columns:1fr auto 1fr}#hud .top>.icon{justify-self:start}#hud .top>div:last-child{display:flex;flex-direction:column;align-items:flex-end;gap:6px}#hud .tag{background:rgba(20,12,40,.62);margin:0}#hud #ctag{background:#ff7b6b}
 #hint{background:rgba(20,12,40,.72);text-shadow:none;font-size:17px}@keyframes pulse{to{opacity:.72}}
 .sheet,#info{bottom:calc(env(safe-area-inset-bottom) + 102px)!important}
@@ -326,6 +330,11 @@ body:has(#city.on) #ach{top:calc(env(safe-area-inset-top) + 8px)}
   </div>
 </section>
 
+<section class="scr" id="how">
+  <div class="top"><h2>How to play</h2><button class="icon" data-home>Back</button></div>
+  <div class="panel" id="howList"></div>
+</section>
+
 <section class="scr" id="shop">
   <div class="top"><h2>Shop</h2><button class="icon" data-home>Back</button></div>
   <div class="top" style="margin-top:6px"><span class="coin"><i></i><span class="cv">0</span></span><span class="tag" id="rate"></span></div>
@@ -340,6 +349,7 @@ body:has(#city.on) #ach{top:calc(env(safe-area-inset-top) + 8px)}
 <section class="scr" id="set">
   <div class="top"><h2>Settings</h2><button class="icon" data-home>Back</button></div>
   <div class="panel" id="setList">
+    <div class="set"><div><b>How to play</b><span>Stacking tips, special floors and your city</span></div><button id="setHow" style="min-height:40px;font-size:15px;padding:6px 12px">Open</button></div>
     <div class="set"><div><b>Sound effects</b><span>Drops, slices and coins</span></div><button class="tg" id="snd">On</button></div>
     <div class="set"><div><b>Music</b><span>Lo-fi loop that grows with your combo</span></div><button class="tg" id="mus">On</button></div>
     <div class="set"><div><b>Haptics</b><span>Little buzzes when floors land</span></div><button class="tg" id="hap">On</button></div>
@@ -376,6 +386,12 @@ body:has(#city.on) #ach{top:calc(env(safe-area-inset-top) + 8px)}
       <button id="pmEnd">Finish tower here<small>Keeps the floors you've built</small></button>
       <button id="pmQuit">Leave this lot<small>This tower won't be saved</small></button>
     </div>
+  </div>
+  <div class="card" id="vw">
+    <h2>Two ways to stack</h2>
+    <p class="rp" id="vwT"></p>
+    <div class="row"><button id="vw3">3D in the city</button><button id="vw2">2D from the side</button></div>
+    <button class="pri" id="vwGo">Stack in 3D</button>
   </div>
   <div class="card" id="rev">
     <h2>Floor fell!</h2>
@@ -704,6 +720,7 @@ if(!SKIN[S.skin])S.skin='classic';
 if(!DIST[S.dist])S.dist='downtown';
 if(!S.ms||typeof S.ms!=='object')S.ms={};
 if(S.tut==null)S.tut=S.towers.length?2:0;
+if(!S.tips||typeof S.tips!=='object')S.tips={};
 for(const k of ['hap','guide','shk'])if(S[k]==null)S[k]=true;if(!S.streak||typeof S.streak!=='object')S.streak={last:'',n:0};if(!S.st||typeof S.st!=='object'){const T0=Array.isArray(S.towers)?S.towers:[];S.st={perf:T0.reduce((a,t)=>a+(t.pf|0),0),floors:T0.reduce((a,t)=>a+(t.h|0),0),towers:T0.length,runs:S.runs|0,time:0}}S.rot=clamp(S.rot|0,0,3);
 S.coins=Math.max(0,+S.coins||0);S.bank=Math.max(0,+S.bank||0);
 if(!S.lastT)S.lastT=Date.now();
@@ -1005,6 +1022,7 @@ const IC={gear:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><circl
  trash:'<svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></svg>',
  x:'<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>',
  stats:'<svg viewBox="0 0 24 24"><path d="M5 20V10M12 20V4M19 20v-7"/></svg>'};
+IC.help='<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.500 9.300a2.600 2.600 0 1 1 3.700 2.300c-.8.4-1.200.9-1.200 1.900M12 17v.01"/></svg>';
 function iconize(){
   const set=(id,ic,txt,cls)=>{const b=$(id);if(!b)return;b.innerHTML=IC[ic]+(txt||'');if(cls)b.classList.add(cls)};
   set('bSet','gear','');set('tBuild','build','Build');set('tToday','gift','Today');set('tStack','crane','Stack');set('tIsl','isle','Islands');set('tMore','more','More');set('iX','x','');set('oX','x','');set('iDem','trash','');for(const b of document.querySelectorAll('[data-close]'))b.innerHTML=IC.x;set('bQuit','pause','');
@@ -1305,6 +1323,7 @@ function newRun(daily,ds,ext,chal,paid,iso){
   if(G.fin){G.pi={home:0,beach:7,neon:4,snow:3,desert:2,jungle:5,volcano:6,sea:1,moon:7,sky:2}[G.fin];G.sk='classic'}
   if(ext){G.pi=ext.p;G.sk=ext.sk;G.ds=ext.ds}
   G.pat=Array.from({length:300},(_,i)=>({s:.9+r()*.25,l:r()<.5,w:r()*2-1,sp:i>=3&&r()<.13?['gold','wide','slow','gold'][Math.floor(r()*4)]:null}));G.slowN=0;G.bonus=0;G.jpHit=0;G.rec=false;G.menu=false;G.t0=performance.now();
+  G.pick=false;$('vw').classList.remove('on');
   G.floors=[{x:-BW/2,w:BW}];G.debris=[];G.parts=[];G.texts=[];G.cam=0;G.combo=0;G.perf=0;G.maxC=0;G.rt=0;
   G.sky=[];G.skyT=2;
   G.fall=null;G.flash=0;G.land=0;G.shake=0;G.overT=-1;G.revived=false;G.paused=false;$('rev').classList.remove('on');
@@ -1321,13 +1340,36 @@ function newRun(daily,ds,ext,chal,paid,iso){
   $('sc').textContent=runN();if(G.fin)cpTag();$('combo').classList.remove('on');
   const h=$('hint');h.style.display='';
   h.textContent=!S.tut?'A crane swings each floor. Tap anywhere to drop it.':G.ds==='beach'?'Wind pushes falling floors. Tap to drop':G.ds==='neon'?'The crane drifts. Tap to drop':G.ds==='snow'?'Icy! Floors slide after landing. Tap to drop':G.ds==='desert'?'Heat haze! The floor fades in and out. Tap to drop':G.ds==='moon'?'Low gravity. Floors drift as they fall. Tap to drop':G.ds==='sea'?'Currents sway sinking floors. Tap to drop':G.ds==='jungle'?'Vines tug the crane. Watch its speed change. Tap to drop':G.ds==='volcano'?'Tremors knock floors sideways. Tap to drop':G.ds==='sky'?'Gusts push one way, then the other. Tap to drop':'Tap anywhere to drop';
+  if(iso&&G.ds==='downtown')viewTip();
   if(!iso)setQuit();show('hud');mode='play';
 }
+/* ---------- tips for new players: each one shows once, on the floor it is about ---------- */
+function coach(k,t){if(!S.nu||!S.tut||S.tips[k])return false;S.tips[k]=1;save();const h=$('hint');h.textContent=t;h.style.display='';return true}
+const viewTip=()=>S.v2d?coach('v2',S.guide?'2D view: drop when the floor sits between the two dashed lines':'2D view: drop when the floor lines up with the one below'):coach('v3','3D view: watch the shadow on the roof. Drop when it covers the whole top');
+function floorTip(k){
+  const m=G.mov;if(!m||G.chal||k<1)return;
+  if(m.jp)coach('jp','Jackpot floor! Land it perfectly for 100 coins');
+  else if(m.sp==='gold')coach('gold','Star floor: a perfect drop pays 10 extra coins');
+  else if(m.sp==='wide')coach('wide','Green floor: land it to get a wide floor back');
+  else if(m.sp==='slow')coach('slow','Blue floor: land it to slow down the next 3');
+  else if(m.w<BW*.4)coach('thin','Getting narrow! Three perfects in a row start widening it again');
+  else if(G.combo===2)coach('combo','Two perfects in a row. From the third, each one can widen your floor')}
+// the second tower asks which view to use. The crane keeps swinging so both can be compared
+function askView(){if(!S.nu||S.tips.view||!(S.st.towers|0))return;if(S.v2d){S.tips.view=1;return}G.pick=true;pickView(0);$('vw').classList.add('on')}
+function pickView(v){S.v2d=v;save();$('vw3').classList.toggle('on',!v);$('vw2').classList.toggle('on',!!v);$('vwGo').textContent='Stack in '+(v?'2D':'3D');
+  $('vwT').textContent=v?'2D shows your tower flat from the side, so edges are easier to line up. It still joins your city.':'3D builds the tower right on its lot, with your city around it.'}
+const ENDTIPS=['Tip: a floor that falls can be rebuilt once per tower, for free.','Tip: tap the pause button while stacking to swap between 3D and 2D.','Tip: homes bring residents. Shops, offices and industry need them to earn coins.','Tip: tap a finished tower in your city to raise it even higher.','Tip: parks and schools make residents happier, and happy cities grow.','Tip: your city keeps earning coins while you are away.'];
+const HOW=[['Stacking'],['👆','Drop the floor','Tap anywhere while the crane swings. Anything hanging over the edge is sliced off.'],['🎯','Go for perfects','Land exactly on top for a Perfect. From the third in a row, each one widens your floor again.'],['🛟','One free rebuild','Miss completely and you can rebuild that floor once per tower.'],
+ ['3D and 2D'],['3D','In your city','Watch the shadow on the roof. Drop when it covers the whole top.'],['2D','From the side','Drop when the floor sits between the two dashed lines. Finished towers still join your city.'],
+ ['Special floors'],['★','Star','A perfect drop pays 10 extra coins.'],['↔','Wide','Land it to get a wide floor back.'],['½','Slow','Slows down the next 3 floors.'],['100','Jackpot','Rare. A perfect drop pays 100 coins.'],
+ ['Your city'],['🏠','Mix your buildings','Homes bring residents. Shops, offices and industry earn coins, but need residents to run.'],['🌳','Keep people happy','Add parks, schools and hospitals from Build. Tap one to upgrade it.'],['⬆️','Raise a tower','Tap a finished tower to stack more floors on it.'],['🏝️','Reach new islands','Finish three goals, then build the finale. It saves a checkpoint every 10 floors.']];
+function goHow(){mode='menu';closeSheets();const v=!!S.v2d;$('howList').innerHTML=HOW.map(h=>h.length===1?'<h3>'+h[0]+'</h3>':'<div class="how"><i'+(h[0].length>2&&/\d/.test(h[0])?' style="font-size:14px"':'')+'>'+h[0]+'</i><div><b>'+h[1]+'</b><span>'+h[2]+'</span></div></div>'+(h[0]==='2D'?'<div class="set"><div><b>Stacking view</b><span>You can also change it while paused</span></div><button class="tg on" id="howView">'+(v?'2D':'3D')+'</button></div>':'')).join('');$('howList').scrollTop=0;show('how')}
 function spawn(){
   const k=G.floors.length-1,f=G.pat[k%G.pat.length],kk=G.fin?k:Math.max(0,k-G.k0*.7);
   G.mov={w:G.floors[k].w,ph:f.l?-Math.PI/2:Math.PI/2,spd:Math.min(3.1,1.7+.025*kk)*(G.fin?1.06:1)*f.s*(G.slowN>0?.6:1)*(G.boost&&G.boost.steady&&k<15?.75:1)*(G.chal==='speed'?1.3:1),sp:f.sp};
   G.mov.jp=!G.chal&&k>=4&&Math.random()<(G.boost&&G.boost.lucky?1/30:1/50);if(G.mov.jp)G.mov.sp=null;
   if(G.slowN>0)G.slowN--;
+  floorTip(k);
   const wEl=$('wind');
   if(G.ds==='sky'){G.wind=(f.w<0?-1:1)*(.5+Math.abs(f.w)*.5);wEl.hidden=false;wEl.textContent='Gusty'}
   else if(G.ds==='beach'){
@@ -1341,7 +1383,7 @@ function movX(){return movAt(G.mov.ph)}
 const topY=()=>G.floors.length*FH;
 const hangY=()=>topY()+FH*3.2;
 function drop(){
-  if(!G.mov||G.fall||G.overT>=0||G.paused||G.menu||(G.iso&&CAMA&&CAMA.k<.8))return;
+  if(!G.mov||G.fall||G.overT>=0||G.paused||G.menu||G.pick||(G.iso&&CAMA&&CAMA.k<.8))return;
   if(G.prep&&payBoosts())return;
   const x=movX(),vx=(movAt(G.mov.ph+.002)-x)/.002*G.mov.spd;
   G.fall={x,w:G.mov.w,y:hangY(),vy:0,vx,slide:null,sp:G.mov.sp,jp:G.mov.jp};G.mov=null;buzz(8);
@@ -1485,7 +1527,8 @@ function finishRun(){
   if(isDaily){const l=dailyLeft(G.dk);lines.push(l?l+(l===1?' try':' tries')+' left today with double coins.':'No double coins left today. You can still play for your best score.')}
   lines.push(...(has('goals')?notes:[]));
   const nm=G.finWon?(hadIsl?'Now at its full height.':nxI?nxI.n+' is open. All income +'+Math.round(CHB*100)+'% forever.':'You finished every island. All income +'+Math.round(CHB*100)+'% forever.'):fin?(G.k0?'Your first '+G.k0+' floors are safe. ':'')+'Reach floor '+nextCP(G.k0,G.fin)+' to '+(nextCP(G.k0,G.fin)===fin.fin.f?'finish it.':'lock in the next stage.'):has('goals')||!S.nu?nearMiss(n,prevBest,isDaily):'';
-  $('oNm').textContent=nm;$('oNm').hidden=!nm;
+  const et=!nm&&S.nu&&!fin&&!isDaily&&S.st.towers<=8?ENDTIPS[(S.st.runs-1)%ENDTIPS.length]:'';
+  $('oNm').textContent=nm||et;$('oNm').hidden=!nm&&!et;$('oNm').classList.toggle('tip',!nm);
   const nb=$('oNote');nb.textContent='';for(const t of lines){const d=document.createElement('div');d.textContent=t;nb.appendChild(d)}
   petReact(G.jpHit?'jp':!G.ext&&!G.fin&&n>prevBest&&prevBest>0?'rec':nm&&!G.finWon?'close':n>=20?'big':n<3?'low':'ok');
   $('oCopy').hidden=!isDaily;G.lastTower=tower;zoneRow($('oZone'),has('zones')&&!G.fin?G.ext||tower:null);$('oPlace').hidden=!tower||!has('build');
@@ -2278,7 +2321,7 @@ function startStack(t,o={}){
   const here=isl(),ds=ext?ext.ds:here!=='home'?here:S.dists.includes(S.dist)?S.dist:'downtown';
   newRun(false,ds,ext,null,o.paid||{},{fin:o.fin||null,z:ext?ext.z:o.z||(has('zones')?needZone():'res')});
   const[X,Y]=(syncCam(),lotAt(p.gx,p.gy));STK={X,Y,gx:p.gx,gy:p.gy,bg:null,y0:performance.now(),ext};G.target=ext?null:p;
-  G.prep=(!ext||!!G.fin)&&!o.paid&&has(ext?'boosts':'zones');$('prep').hidden=!G.prep;$('hud').classList.toggle('prepon',G.prep);if(G.prep)renderPrep();setQuit();
+  G.prep=(!ext||!!G.fin)&&!o.paid&&has(ext?'boosts':'zones');$('prep').hidden=!G.prep;$('hud').classList.toggle('prepon',G.prep);if(G.prep)renderPrep();setQuit();if(!ext&&!G.fin)askView();
   const tg=stkTarget();stkBG(tg);camTo(tg,o.quick?620:820);tone(196,.5,'triangle',.07,60);
 }
 // everything behind the lot, drawn once for the area around the camera. Buildings in front step aside so the crane stays visible
@@ -2302,7 +2345,7 @@ let FLIFT=0;
 function drawFlat(){
   const cy=CITY_CY(),side=()=>{G.cam-=FLIFT;try{drawPlay()}finally{G.cam+=FLIFT}};
   // on short screens the scene moves up while the building type panel covers the street
-  FLIFT+=((G.prep?Math.max(0,GY+24-$('prep').getBoundingClientRect().top):0)-FLIFT)*Math.min(1,DTF*9);
+  FLIFT+=((G.prep||G.pick?Math.max(0,GY+24-$(G.pick?'vw':'prep').getBoundingClientRect().top):0)-FLIFT)*Math.min(1,DTF*9);
   if(mode==='play'&&!CAMA)Object.assign(CAM,stkTarget());
   const k=clamp((STKK-.3)/.7,0,1);
   if(k<1)drawIso(CAM,cy,false);
@@ -2625,7 +2668,7 @@ function claimRows(rows){
 $('tdList').addEventListener('click',e=>{const b=e.target.closest('[data-td]');if(!b)return;e.stopPropagation();ac();sfx.click();const r=TROWS[+b.dataset.td];if(!r)return;if(r.r===1)claimRows([r]);else r.f()});
 function openSheet(id,btn,render){const open=$(id).classList.contains('on');closeSheets();exitModes();$('info').classList.remove('on');sel=null;if(open)return;render();$(id).classList.add('on');$(id).scrollTop=0;if(btn)$(btn).classList.add('on')}
 /* ---------- More: everything that is not needed every minute ---------- */
-const MORE=[['shop','shop','Shop',()=>goShop()],['goals','trophy','Goals',()=>goGoals()],['modes','bolt','Modes',()=>goChal()],['pass','ticket','Pass',()=>goPass()],['spin','wheel','Spin',()=>goSpin()],['events','party','Events',()=>openSheet('evSheet','tMore',renderEvents)],['build','edit','Move things',()=>startEdit()],['photo','cam','Photo',()=>{closeSheets();document.body.classList.add('photo')}],['photo','share','Share',()=>{closeSheets();shareCity()}],[null,'home','Home Screen',()=>goInstall()]];
+const MORE=[['shop','shop','Shop',()=>goShop()],['goals','trophy','Goals',()=>goGoals()],['modes','bolt','Modes',()=>goChal()],['pass','ticket','Pass',()=>goPass()],['spin','wheel','Spin',()=>goSpin()],['events','party','Events',()=>openSheet('evSheet','tMore',renderEvents)],['build','edit','Move things',()=>startEdit()],['photo','cam','Photo',()=>{closeSheets();document.body.classList.add('photo')}],['photo','share','Share',()=>{closeSheets();shareCity()}],['shop','help','How to play',()=>goHow()],[null,'home','Home Screen',()=>goInstall()]];
 function renderMore(){
   const L=MORE.filter(m=>m[0]?has(m[0]):!STANDALONE);$('mGrid').innerHTML='';for(const m of L){const b=document.createElement('button');b.className='bi mo'+(m[2]==='Shop'&&canBuy()?' dot':'')+(m[2]==='Goals'&&S.seenG!==dayKey()?' dot':'')+(m[2]==='Pass'&&passReady()?' dot':'');b.innerHTML=IC[m[1]]+'<b>'+m[2]+'</b>';b.addEventListener('click',e=>{e.stopPropagation();ac();sfx.click();m[3]()});$('mGrid').appendChild(b)}
   const nx=S.nu?FEAT.find(f=>!has(f[0])):null,k=nx?nx[1]-(S.st.towers|0):0;$('mNext').hidden=!nx;if(nx)$('mNext').textContent='Next up: '+nx[2]+', after '+k+' more '+(k===1?'tower':'towers')+'.'}
@@ -2660,7 +2703,9 @@ tap('chChip',()=>{const k=isl(),p=prog(k),nx=CHAP[CH[k].i+1];if(finOpen(k))start
 $('islList').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;e.stopPropagation();ac();musicStart();sfx.click();if(b.dataset.fin)startFinale();else if(b.dataset.go)travel(b.dataset.go)});
 // the same run can be drawn in the city (3D) or side on (2D), so the view can change at any time
 const flipView=()=>{S.v2d=S.v2d?0:1;save()};
-tap('setView',()=>{flipView();renderSet()});tap('pView',()=>{flipView();renderPrep()});tap('pmView',()=>{flipView();closePause()});
+tap('setView',()=>{flipView();renderSet()});tap('pView',()=>{flipView();renderPrep()});tap('pmView',()=>{flipView();closePause();viewTip()});
+tap('vw3',()=>pickView(0));tap('vw2',()=>pickView(1));tap('vwGo',()=>{S.tips.view=1;G.pick=false;$('vw').classList.remove('on');save();viewTip()});
+tap('setHow',()=>goHow());$('howList').addEventListener('click',e=>{if(!e.target.closest('#howView'))return;e.stopPropagation();ac();sfx.click();flipView();$('howView').textContent=S.v2d?'2D':'3D'});
 tap('pBoost',()=>{PREPT=PREPT==='b'?'':'b';renderPrep()});tap('pCrane',()=>{PREPT=PREPT==='c'?'':'c';renderPrep()});
 $('pBoosts').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;e.stopPropagation();ac();sfx.click();const y=$('pBoosts').scrollTop;if(b.dataset.boost){const k=b.dataset.boost;S.bsel=S.bsel.includes(k)?S.bsel.filter(x=>x!==k):[...S.bsel,k];save();renderPrep();$('pBoosts').scrollTop=y}
   else{S.dist=b.dataset.crane;save();PREPT='';startStack(G.target,{z:G.z,quick:1})}});
@@ -2755,7 +2800,7 @@ tap('bkGo',async()=>{const v=await readBackup($('bkIn').value),m=$('bkMsg');BKN=
   (v?$('bkYes'):m).scrollIntoView({block:'nearest'})});
 tap('bkYes',()=>{if(!BKN)return;try{localStorage.setItem(KEY,BKN.j)}catch(e){toast('Could not save the backup on this device.');return}LOCK=true;location.reload()});
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{})}catch(e){}
-function openPause(){if(mode!=='play'||G.overT>=0||G.paused||G.prep)return;G.menu=true;const n=G.floors.length-1-G.r0;$('pmInfo').textContent=(G.fin?CH[G.fin].fin.n+' · ':G.ext?'Raising '+towerName(G.ext)+' · ':'')+n+(n===1?' floor':' floors')+' so far · '+G.perf+' perfect';$('pmEnd').disabled=n<1;$('pmView').hidden=!G.iso;$('pmView').textContent=(S.v2d?'3D':'2D')+' view';$('pmEnd').querySelector('small').textContent=G.fin?'Keeps floors up to the last checkpoint':"Keeps the floors you've built";$('pmQuit').querySelector('small').textContent=G.fin?(G.k0?'Your '+G.k0+' locked floors are safe':'Nothing is locked in yet'):G.ext?"New floors won't be saved":"This tower won't be saved";$('pm').classList.add('on');sfx.click()}
+function openPause(){if(mode!=='play'||G.overT>=0||G.paused||G.prep||G.pick)return;G.menu=true;const n=G.floors.length-1-G.r0;$('pmInfo').textContent=(G.fin?CH[G.fin].fin.n+' · ':G.ext?'Raising '+towerName(G.ext)+' · ':'')+n+(n===1?' floor':' floors')+' so far · '+G.perf+' perfect';$('pmEnd').disabled=n<1;$('pmView').hidden=!G.iso;$('pmView').textContent=(S.v2d?'3D':'2D')+' view';$('pmEnd').querySelector('small').textContent=G.fin?'Keeps floors up to the last checkpoint':"Keeps the floors you've built";$('pmQuit').querySelector('small').textContent=G.fin?(G.k0?'Your '+G.k0+' locked floors are safe':'Nothing is locked in yet'):G.ext?"New floors won't be saved":"This tower won't be saved";$('pm').classList.add('on');sfx.click()}
 function closePause(){G.menu=false;$('pm').classList.remove('on')}
 tap('pmGo',()=>{closePause();sfx.click()});
 tap('pmRe',()=>{closePause();if(G.iso)startStack(G.target,{ext:G.ext,fin:G.fin,z:G.z,paid:G.lock?null:G.boost,quick:1});else newRun(G.mode==='daily',G.ds,null,G.chal,G.boost)});
