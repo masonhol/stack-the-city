@@ -16,8 +16,8 @@ concurrency:
 
 jobs:
   check:
-    runs-on: macos-26
-    timeout-minutes: 30
+    runs-on: macos-26-intel  # the Apple silicon pool often has no free Macs
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v7
       - name: Run the game on an iPhone simulator
