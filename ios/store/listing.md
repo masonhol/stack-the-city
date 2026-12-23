@@ -2,7 +2,8 @@
 
 | Field | Text |
 | --- | --- |
-| Name | City Stacker |
+| Name | City Stacker: Island Builder |
+| Name under the icon | City Stacker |
 | Subtitle | Drop floors, grow your city |
 | Bundle ID | com.masonhol.citystacker |
 | Primary category | Games: Casual, Simulation |
@@ -41,7 +42,7 @@ No ads, no accounts and nothing to buy. Everything is earned by playing, and it 
 
 ## Keywords (100 characters at most)
 
-tower,builder,stack,skyscraper,block,build,town,island,crane,tap,casual,offline,idle,tycoon
+tower,stack,skyscraper,block,town,crane,tap,casual,offline,idle,tycoon,high,floors,simulator
 
 ## What's new in 1.0
 
