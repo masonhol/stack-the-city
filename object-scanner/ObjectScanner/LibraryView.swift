@@ -88,6 +88,10 @@ struct ScanFlowView: View {
                 onCancel: {
                     try? store.delete(scan)
                     dismiss()
+                },
+                onFailure: {
+                    if !scan.hasPhotos { try? store.delete(scan) }
+                    dismiss()
                 })
         }
     }

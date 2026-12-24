@@ -13,6 +13,9 @@ struct Scan: Identifiable, Hashable {
     var model: URL { folder.appendingPathComponent("model.usdz") }
     var nameFile: URL { folder.appendingPathComponent("name.txt") }
     var hasModel: Bool { FileManager.default.fileExists(atPath: model.path) }
+    var hasPhotos: Bool {
+        !((try? FileManager.default.contentsOfDirectory(atPath: images.path)) ?? []).isEmpty
+    }
 
     /// Safe to use as a file name when sharing.
     var fileName: String {

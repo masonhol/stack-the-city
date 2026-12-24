@@ -7,6 +7,8 @@ struct CaptureView: View {
     let scan: Scan
     let onComplete: () -> Void
     let onCancel: () -> Void
+    /// Capture stopped by itself. Any photos already taken should survive.
+    let onFailure: () -> Void
 
     /// Fewer photos than this rarely produce a usable model.
     private let minimumShots = 20
@@ -228,7 +230,7 @@ struct CaptureView: View {
         } description: {
             Text(message)
         } actions: {
-            Button("Close", action: onCancel).buttonStyle(.borderedProminent)
+            Button("Close", action: onFailure).buttonStyle(.borderedProminent)
         }
     }
 }
