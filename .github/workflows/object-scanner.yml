@@ -1,0 +1,25 @@
+name: Object Scanner
+on:
+  push:
+    paths: ["object-scanner/**", ".github/workflows/object-scanner.yml"]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: object-scanner
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check the STL export
+        run: |
+          swiftc ObjectScanner/STLExporter.swift checks/stl/main.swift -o "$RUNNER_TEMP/stl-check"
+          "$RUNNER_TEMP/stl-check"
+      - name: Check the Mac script compiles
+        run: swiftc -typecheck mac/reconstruct.swift
+      - name: Build the app
+        run: >
+          xcodebuild -project ObjectScanner.xcodeproj -target ObjectScanner
+          -configuration Release -sdk iphoneos CODE_SIGNING_ALLOWED=NO build
